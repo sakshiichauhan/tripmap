@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noida to Gurugram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{
+  --black:#000;--soft:rgba(4,4,5,.92);--hair:#3a3a3f;--ink:#fff;--mute:#f0f0fa;--dim:rgba(240,240,250,.56);
+  --accent:#fff;--on-accent:#000;
+  --f-display:"D-DIN-Bold","Barlow Semi Condensed","DIN Alternate","Arial Narrow",Arial,sans-serif;
+  --f-body:"D-DIN","Barlow",Arial,Verdana,sans-serif;
+  --rail:372px;--strip:176px;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+body[data-accent="gold"]{--accent:#ffc000}
+body[data-accent="green"]{--accent:#76b900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#map{position:fixed;inset:0;background:#000}
+.grade{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 58% 44%,transparent 40%,rgba(0,0,0,.6) 100%)}
+.cap{font:400 12px/1.4 var(--f-body);letter-spacing:.96px;text-transform:uppercase}
+.btn{font:700 13px/.94 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;color:#fff;border:1px solid #fff;border-radius:32px;padding:18px 24px;background:rgba(0,0,0,.35);transition:background .2s,color .2s}
+.btn:hover{background:#f0f0fa;color:#000}
+.btn.sm{padding:12px 18px;font-size:12px}
+
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 7vw 10vh;pointer-events:none;transition:opacity .9s,visibility .9s}
+#intro>*{pointer-events:auto}
+#intro .cap{color:var(--mute)}
+#intro h1{font:700 clamp(52px,9vw,136px)/.95 var(--f-display);letter-spacing:1.6px;text-transform:uppercase;margin-top:14px}
+#intro p{font:400 16px/1.7 var(--f-body);letter-spacing:.32px;color:var(--mute);max-width:500px;margin:20px 0 30px}
+body:not(.intro) #intro{opacity:0;visibility:hidden}
+
+#rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:6;background:var(--soft);border-right:1px solid var(--hair);display:flex;flex-direction:column;transition:transform 1s var(--ease)}
+.rail-head{padding:26px 24px 22px}
+.rail-head .cap{color:var(--dim)}
+.rail-head h1{font:700 46px/.95 var(--f-display);letter-spacing:.96px;text-transform:uppercase;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.stat{padding:14px 24px 12px}
+.stat:nth-child(odd){border-right:1px solid var(--hair)}
+.stat:nth-child(n+3){border-top:1px solid var(--hair)}
+.stat b{display:block;font:700 27px/1 var(--f-display);letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.stat b small{font-size:13px;letter-spacing:1px;margin-left:4px}
+.stat>span{font:400 11px/1.4 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim);display:block;margin-top:5px}
+.days{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a3a3f transparent}
+.day-h{position:sticky;top:0;z-index:1;background:#050506;padding:16px 24px 10px;border-bottom:1px solid var(--hair)}
+.day-h .t{display:flex;gap:12px;align-items:baseline}
+.day-h .t b{font:700 13px/1 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;color:var(--accent)}
+.day-h .t span{font:700 13px/1 var(--f-body);letter-spacing:1.17px;text-transform:uppercase}
+.day-h .s{font:400 11px/1.4 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim);margin-top:7px}
+.day-n{padding:10px 24px 6px;font:400 13px/1.5 var(--f-body);color:var(--dim)}
+.row{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 24px 7px 22px;border-left:2px solid transparent;transition:background .15s}
+.row:hover{background:rgba(255,255,255,.05)}
+.row.on{background:rgba(255,255,255,.09);border-left-color:var(--accent)}
+.row.hide,.day-h.hide,.day-n.hide{display:none}
+.row .th{position:relative;width:76px;height:52px;border-radius:4px;background:#161618;overflow:hidden}
+.row .th img{width:100%;height:100%;object-fit:cover;display:block}
+.row .th i{position:absolute;left:0;top:0;background:rgba(0,0,0,.8);font:700 10px/1 var(--f-display);font-style:normal;padding:4px 5px;border-radius:0 0 4px 0;font-variant-numeric:tabular-nums}
+.row.on .th i{background:var(--accent);color:var(--on-accent)}
+.row .tx{min-width:0}
+.row .nm{display:block;font:700 13px/1.2 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mt{display:flex;align-items:center;gap:6px;margin-top:6px;font:400 10.5px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.row .mt svg{width:12px;height:12px;flex:none;opacity:.85}
+.row .al{font:400 12px/1 var(--f-body);letter-spacing:.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.days.facmode .day-h,.days.facmode .day-n,.days.facmode .row,#fac{display:none}
+.days.facmode #fac{display:block}
+.fsum{padding:14px 24px 16px;border-bottom:1px solid var(--hair);font:400 14px/1.5 var(--f-body);color:var(--mute)}
+.fsum b{color:#fff;font-weight:700}
+.fsum small{display:block;margin-top:8px;font-size:11px;line-height:1.45;color:var(--dim)}
+.fsec{padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.fh{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 24px 8px 22px}
+.fh.loose{grid-template-columns:1fr}
+button.fh:hover{background:rgba(255,255,255,.05)}
+.fh .th{width:52px;height:36px;border-radius:3px;overflow:hidden;background:#161618}
+.fh .th img{width:100%;height:100%;object-fit:cover;display:block}
+.fh b{display:block;font:700 13px/1.2 var(--f-body);letter-spacing:1.17px;text-transform:uppercase}
+.fh i{display:block;font:400 10.5px/1.3 var(--f-body);font-style:normal;letter-spacing:.96px;text-transform:uppercase;color:var(--dim);margin-top:5px}
+.frow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 24px 8px 22px;border-left:2px solid transparent}
+.frow:hover{background:rgba(255,255,255,.05)}
+.frow.on{background:rgba(255,255,255,.09);border-left-color:var(--accent)}
+.frow .tx{min-width:0}
+.frow .nm{display:block;font:500 14px/1.25 var(--f-body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .mt{display:block;font:400 11px/1.3 var(--f-body);color:var(--dim);margin-top:3px}
+.frow .al{font:400 11.5px/1 var(--f-body);color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fsec .more{display:none}
+.fsec.open .frow.more{display:grid}
+.fsec.open .fnote.more{display:block}
+.fsec.open .fmore{display:none}
+.fmore{padding:6px 24px 10px 22px;font:400 11px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;color:#fff}
+.fnote{padding:4px 24px 8px 22px;font:400 12px/1.4 var(--f-body);color:var(--dim)}
+.fgap{margin:6px 24px 8px 22px;padding:9px 12px;border:1px dashed var(--hair);border-radius:4px;font:400 11px/1.3 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim)}
+.fgap.big{border:1px solid var(--accent);color:var(--accent);font-weight:700}
+.here{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fc{font:700 10.5px/1 var(--f-body);letter-spacing:1.1px;text-transform:uppercase;padding:7px 9px;border-radius:32px;border:1px solid var(--hair);color:rgba(255,255,255,.3);display:inline-flex;gap:6px}
+.fc.y{color:#fff;border-color:rgba(255,255,255,.55)}
+.fc i{font-style:normal;font-weight:400;opacity:.65}
+button.fc.y:hover{background:#f0f0fa;color:#000}
+.info{padding:12px 0 6px;border-bottom:1px solid var(--hair)}
+.info div{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-bottom:6px;font:400 14px/1.45 var(--f-body);color:var(--mute)}
+.info b{font:700 10.5px/1.9 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim)}
+.info a{color:#fff;word-break:break-all;text-underline-offset:3px}
+.src{font-size:12px!important;color:var(--dim)!important}
+#card h2.sm{font-size:28px;line-height:1.05}
+.ph.still{height:128px;cursor:default}
+.ph.still img{transition:none}
+.pin{position:relative;z-index:7;display:flex;align-items:center;justify-content:center}
+.pin .pd{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:2px solid #000;display:flex;align-items:center;justify-content:center}
+.pin::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;border:1px solid var(--accent);animation:ping 1.9s ease-out infinite;pointer-events:none}
+.pin .lbl{display:flex}
+.fbar{display:none;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--hair);font:700 12px/1.3 var(--f-body);letter-spacing:1.17px;text-transform:uppercase}
+.fbar.show{display:flex}
+.fbar b{color:var(--accent)}
+.fbar button{flex:none;font:400 11px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;color:#fff}
+.rail-foot{border-top:1px solid var(--hair);padding:14px 24px 16px;font:400 11px/1.55 var(--f-body);color:var(--dim)}
+.rail-foot a{color:#fff;text-underline-offset:3px;display:inline-block;margin-bottom:8px;font:400 12px/1.4 var(--f-body);letter-spacing:.96px;text-transform:uppercase}
+.rail-x{display:none}
+
+#bar{position:fixed;left:calc(var(--rail) + 24px);right:24px;top:20px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:none;transition:opacity .8s .9s,transform .8s .9s var(--ease)}
+#bar>*{pointer-events:auto}
+.brand{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.spd{display:none;border:1px solid rgba(255,255,255,.5);border-radius:32px;overflow:hidden;background:rgba(0,0,0,.55)}
+body.playing .spd{display:flex}
+body.playing .sws,body.playing #b-over{display:none}
+.spd button{font:700 12px/1 var(--f-body);letter-spacing:1px;padding:12px 12px;color:#fff}
+.spd button.on{background:#f0f0fa;color:#000}
+#title{position:fixed;left:var(--rail);right:392px;top:15vh;z-index:3;text-align:center;pointer-events:none;opacity:0}
+#title.go{animation:title 2.8s ease both}
+@keyframes title{0%{opacity:0;transform:translateY(16px)}14%{opacity:1;transform:none}76%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+#title .cap{font-size:13px;font-weight:700;letter-spacing:3.2px;color:var(--accent)}
+#title b{display:block;font:700 clamp(30px,3.9vw,60px)/.95 var(--f-display);letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap;margin:10px 0 12px;text-shadow:0 2px 26px rgba(0,0,0,.55)}
+#title span{font:400 13px/1.4 var(--f-body);letter-spacing:1.8px;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:700 12px/1 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;padding:11px 16px;border-radius:32px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;display:flex;gap:8px;align-items:center;transition:background .2s,color .2s}
+.chip i{font-style:normal;font-weight:400;opacity:.6}
+.chip.on{background:#f0f0fa;border-color:#f0f0fa;color:#000}
+.tools{display:flex;gap:12px;align-items:center;flex:none}
+.sws{display:flex;gap:10px;padding:0 6px}
+.sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
+.sw.on{outline:1px solid #fff;outline-offset:3px}
+.only-m{display:none}
+
+#card{position:fixed;right:24px;top:84px;width:356px;max-height:calc(100vh - var(--strip) - 108px);overflow-y:auto;scrollbar-width:none;z-index:5;background:var(--soft);border:1px solid var(--hair);border-radius:8px;padding:0 0 18px;opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .35s,transform .45s var(--ease)}
+body.sel #card{opacity:1;transform:none;pointer-events:auto}
+#card .k{color:var(--dim)}
+#card .x{position:absolute;right:10px;top:10px;z-index:2;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.66);font-size:20px;line-height:1;color:#fff}
+#card .x:hover{background:#f0f0fa;color:#000}
+.ph{position:relative;height:216px;background:#111;border-radius:7px 7px 0 0;overflow:hidden;cursor:zoom-in}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .55s,transform 8s cubic-bezier(.15,.6,.2,1)}
+.ph img.in{opacity:1;transform:scale(1)}
+.cb>*{animation:rise .55s var(--ease) both}
+.cb>*:nth-child(2){animation-delay:.05s}
+.cb>*:nth-child(3){animation-delay:.1s}
+.cb>*:nth-child(4){animation-delay:.15s}
+.cb>*:nth-child(5){animation-delay:.2s}
+.cb>*:nth-child(6){animation-delay:.25s}
+.cb>*:nth-child(7){animation-delay:.3s}
+.cb>*:nth-child(n+8){animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.playing .cb>*{animation-duration:.28s;animation-delay:0s}
+.ph .ar{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:18px;line-height:1}
+.ph .ar:hover{background:#f0f0fa;color:#000}
+.ph .ar.l{left:10px}
+.ph .ar.r{right:10px}
+.ph .cnt{position:absolute;z-index:1;left:10px;bottom:10px;background:rgba(0,0,0,.72);font:700 10.5px/1 var(--f-body);letter-spacing:1.17px;padding:6px 9px;border-radius:32px}
+.cred{font:400 10px/1.4 var(--f-body);color:var(--dim);padding:7px 22px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cred a,.ab a,#lb a{color:inherit;text-underline-offset:3px}
+.cb{padding:14px 22px 0}
+.ab{font:400 15px/1.5 var(--f-body);letter-spacing:.2px;color:var(--mute);margin-top:10px}
+.ab a{font-size:12px;letter-spacing:.96px;text-transform:uppercase;white-space:nowrap;color:#fff}
+.near{padding:13px 0 6px;border-bottom:1px solid var(--hair)}
+.near .cap{font-size:10.5px;color:var(--dim);margin-bottom:9px}
+.near div+div{display:grid;grid-template-columns:86px 1fr;gap:8px;margin-bottom:8px;font:400 13px/1.45 var(--f-body);color:var(--mute)}
+.near b{font:700 11px/1.65 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:#fff}
+.near i{font-style:normal;color:var(--dim);font-size:11.5px}
+#lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 70px}
+#lb.show{display:flex}
+#lb img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:4px;background:#111}
+#lb .cp{max-width:760px;text-align:center;font:400 14px/1.5 var(--f-body);color:var(--mute)}
+#lb .cp small{display:block;margin-top:6px;font-size:11px;color:var(--dim)}
+#lb button{position:absolute;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1}
+#lb button:hover{background:#f0f0fa;color:#000}
+#lb .lx{right:20px;top:20px}
+#lb .la{top:50%;transform:translateY(-50%)}
+#lb .la.l{left:16px}
+#lb .la.r{right:16px}
+#card h2{font:700 40px/.98 var(--f-display);letter-spacing:.9px;text-transform:uppercase;margin:8px 0 6px}
+.tag{display:inline-block;font:700 10.5px/1 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:32px;padding:6px 10px;margin:4px 0 2px}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-top:14px}
+.reads div{padding:13px 0 11px}
+.reads div+div{padding-left:14px;border-left:1px solid var(--hair)}
+.reads b{display:block;font:700 24px/1 var(--f-display);letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.reads span{display:block;font:400 10.5px/1.3 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.leg{font:400 11.5px/1.5 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:var(--mute);padding:12px 0;border-bottom:1px solid var(--hair)}
+.leg b{font-weight:700;color:var(--accent)}
+.sec{padding:13px 0;border-bottom:1px solid var(--hair)}
+.sec .cap{font-size:10.5px;color:var(--dim);margin-bottom:5px}
+.sec p{font:400 15px/1.5 var(--f-body);letter-spacing:.2px;color:var(--mute)}
+.has{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 6px;padding:14px 0 6px}
+.has span{font:400 11px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;opacity:.3;display:flex;align-items:center;gap:7px}
+.has span::before{content:"";width:6px;height:6px;border-radius:50%;border:1px solid currentColor}
+.has span.y{opacity:1}
+.has span.y::before{background:var(--accent);border-color:var(--accent)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav .btn{flex:1;padding:13px 10px;font-size:12px}
+.nav .btn:disabled{opacity:.25;pointer-events:none}
+.gm{display:block;margin-top:14px;font:400 12px/1.4 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:#fff;text-underline-offset:4px}
+
+#strip{position:fixed;left:var(--rail);right:0;bottom:0;height:var(--strip);z-index:3;background:var(--soft);border-top:1px solid var(--hair);transition:transform 1s .25s var(--ease)}
+#strip svg{display:block;width:100%;height:100%;font-family:var(--f-body);cursor:crosshair}
+#strip text{fill:#fff;font-size:10px;letter-spacing:.96px;text-transform:uppercase}
+#strip .d{fill:rgba(240,240,250,.56)}
+#strip .a{fill:var(--accent)}
+#strip .ol{paint-order:stroke;stroke:#050506;stroke-width:5px;stroke-linejoin:round}
+
+#hud{position:fixed;left:calc(var(--rail) + 24px);bottom:calc(var(--strip) + 16px);z-index:3;display:flex;gap:20px;font:400 11px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .8s 1.2s}
+#hud b{font-weight:700;color:var(--accent)}
+#ctl{position:fixed;right:24px;bottom:calc(var(--strip) + 16px);z-index:3;display:flex;flex-direction:column;gap:6px;transition:opacity .8s 1.2s}
+#ctl button{width:36px;height:36px;border:1px solid rgba(255,255,255,.5);border-radius:4px;background:rgba(0,0,0,.55);color:#fff;font:400 18px/1 var(--f-body);display:flex;align-items:center;justify-content:center}
+#ctl button:hover{background:#f0f0fa;color:#000}
+#ctl svg{transition:transform .1s linear}
+body.sel #ctl{opacity:0;pointer-events:none}
+
+body.intro #rail{transform:translateX(-102%)}
+body.intro #strip{transform:translateY(102%)}
+body.intro #bar{opacity:0;transform:translateY(-10px);pointer-events:none}
+body.intro #bar>*{pointer-events:none}
+body.intro #hud,body.intro #ctl{opacity:0;pointer-events:none}
+.mk:not(.in){pointer-events:none}
+
+.mk{cursor:pointer}
+.mk-in{position:relative;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(-24px) scale(.3);transition:opacity .3s,transform .6s cubic-bezier(.2,1.7,.4,1)}
+.mk.in .mk-in{opacity:1;transform:none}
+.dot{width:17px;height:17px;border-radius:50%;background:#000;border:1px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .25s,background .25s,width .2s,height .2s}
+.dot b{font:700 9.5px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.mk.night .dot{width:23px;height:23px;background:#fff;color:#000}
+.mk.night .dot b{font-size:11px}
+.mk.t-pass .dot{border-radius:3px;transform:rotate(45deg)}
+.mk.t-pass .dot b{transform:rotate(-45deg)}
+.mk.on .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.28)}
+.mk.t-pass.on .dot{transform:rotate(45deg) scale(1.28)}
+.mk.on .mk-in::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;border:1px solid var(--accent);animation:ping 1.9s ease-out infinite;pointer-events:none}
+@keyframes ping{from{transform:scale(1);opacity:.95}to{transform:scale(3.4);opacity:0}}
+.lbl{position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(0,0,0,.8);border:1px solid var(--hair);border-radius:4px;padding:5px 8px 4px;display:none;flex-direction:column;gap:3px;pointer-events:none}
+.lbl b{font:700 11px/1 var(--f-body);letter-spacing:1.17px;text-transform:uppercase}
+.lbl i{font:400 10px/1 var(--f-body);letter-spacing:.96px;text-transform:uppercase;font-style:normal;color:var(--dim)}
+body[data-z="far"] .dot{width:9px;height:9px}
+body[data-z="far"] .dot b{display:none}
+body[data-z="far"] .mk.night .dot{width:12px;height:12px}
+body[data-z="mid"] .mk:not(.night):not(.on) .dot{width:9px;height:9px}
+body[data-z="mid"] .mk:not(.night):not(.on) .dot b{display:none}
+body[data-z="far"] .mk.edge .lbl,body[data-z="mid"] .mk.night .lbl,body[data-z="near"] .mk .lbl,.mk.on .lbl,.mk:hover .lbl{display:flex}
+body.wide[data-z="mid"] .mk:not(:hover) .lbl{left:50%;top:auto;bottom:calc(100% + 9px);transform:translateX(-50%);align-items:center}
+body.wide[data-z="mid"] .mk.alt:not(:hover) .lbl{bottom:auto;top:calc(100% + 9px)}
+body.wide[data-z="mid"] .mk.l2:not(:hover) .lbl{bottom:calc(100% + 50px)}
+body.wide[data-z="mid"] .mk.alt.l2:not(:hover) .lbl{bottom:auto;top:calc(100% + 50px)}
+.notice{padding:13px 24px 14px;border-bottom:1px solid var(--hair);font:400 13px/1.5 var(--f-body);color:var(--mute)}
+.notice b{display:block;font:700 11px/1.4 var(--f-body);letter-spacing:1.17px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.notice p+p{margin-top:6px}
+#i-note{font:400 13px/1.55 var(--f-body);letter-spacing:.2px;color:var(--mute);max-width:500px;margin:-14px 0 28px;padding-left:12px;border-left:2px solid var(--accent)}
+#i-note:empty{display:none}
+.mk.in.off .mk-in{opacity:.14}
+.mk.off{pointer-events:none}
+.rider{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #000;box-shadow:0 0 0 1px var(--accent)}
+.rider.h{width:10px;height:10px}
+
+@media (max-width:860px){
+  :root{--rail:0px;--strip:128px}
+  #rail{width:100%;z-index:9;border-right:0;transform:translateY(102%)}
+  body.list #rail{transform:none}
+  body.intro #rail{transform:translateY(102%)}
+  .rail-x{display:block;position:absolute;right:14px;top:16px;width:40px;height:40px;font-size:26px;color:#fff}
+  .rail-head h1{font-size:38px}
+  #bar{left:12px;right:12px;top:12px;flex-direction:column;align-items:stretch;gap:10px}
+  .brand{display:block}
+  .brand .cap{font-size:10px;color:var(--mute)}
+  .brand b{display:block;font:700 30px/.95 var(--f-display);letter-spacing:.9px;text-transform:uppercase;margin-top:4px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .only-m{display:inline-block}
+  .sws,.no-m{display:none}
+  #title{left:0;right:0;top:19vh}
+  #title b{white-space:normal;font-size:38px}
+  body.playing #b-list{display:none}
+  body[data-z="mid"] .mk.alt:not(:hover) .lbl{left:auto;right:calc(100% + 9px)}
+  .btn.sm{padding:11px 14px;font-size:11px}
+  #card{left:0;right:0;top:auto;bottom:var(--strip);width:auto;max-height:48vh;border-radius:12px 12px 0 0;border-width:1px 0 0;transform:translateY(16px);padding:0 0 14px}
+  #card h2{font-size:32px}
+  .ph{height:150px;border-radius:12px 12px 0 0}
+  #lb{padding:20px 12px}
+  #hud,#ctl{display:none}
+  #intro{padding:0 22px 12vh}
+}
+</style>
+</head>
+<body class="intro" data-accent="mono" data-z="far">
+<div id="map"></div>
+<div class="grade"></div>
+
+<section id="intro">
+  <div class="cap" id="i-eyebrow"></div>
+  <h1 id="i-title"></h1>
+  <p id="i-sum"></p>
+  <div id="i-note"></div>
+  <button class="btn" id="begin">Begin route</button>
+</section>
+
+<aside id="rail"></aside>
+<header id="bar"></header>
+<article id="card"></article>
+<footer id="strip"></footer>
+<div id="hud"></div>
+<div id="title"></div>
+<div id="lb"><button class="lx" id="lb-x" title="Close">×</button><button class="la l" data-g="-1">‹</button><img id="lb-img" alt=""><button class="la r" data-g="1">›</button><div class="cp" id="lb-cp"></div></div>
+<div id="ctl">
+  <button id="c-north" title="North up"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5 11 9H5z" fill="currentColor"/><path d="M8 14.5 5 9h6z" fill="none" stroke="currentColor"/></svg></button>
+  <button id="c-in" title="Zoom in">+</button>
+  <button id="c-out" title="Zoom out">−</button>
+</div>
+
+<script id="trip" type="application/json">{"meta":{"title":"Noida to Gurugram","eyebrow":"City drive · Car","verb":"driving","season":"Saturday 28 November 2026","region":"Delhi, India","country":"in","summary":"{km} km across south Delhi with {stops} stops worth the detour, from Noida's main market to Cyber Hub.","notice":["Check the Delhi vehicle rules before you leave. Reports say cars registered outside Delhi that are below BS-VI may not enter Delhi from 1 November 2026 to 31 January 2027, and this drive crosses Delhi. Sources differ on whether private cars are covered, so confirm with the Delhi transport department.","Smog curbs (GRAP) can change at short notice. Stage III was reported invoked on 6 November and lifted on 18 November. If it returns, BS-III petrol and BS-IV diesel cars are barred across the NCR.","Opening hours and fees on the cards come from travel sites that disagree with each other. Check the ASI and Delhi Tourism pages before relying on them."],"checked":"24 Nov 2026"},"days":[{"n":1,"from":"Noida","to":"Gurugram","pace_kmh":24,"note":"Four stops across south Delhi. Start before 9 AM so the monuments are quieter and you reach Cyber Hub by evening."}],"stops":[{"name":"Noida Sector 18","type":"start","day":1,"why":"Noida's main market, with parking and plenty of places to eat. An easy place to start from.","tip":"Leave before 9 AM. The DND Flyway, the usual way from Noida into Delhi, is a known bottleneck.","has":["fuel","food","atm","medical"],"about":"A busy commercial sector of Noida, the planned city in Uttar Pradesh founded in 1976. It is home to the DLF Mall of India.","km":0.0,"alt":200,"pos":[77.32294,28.57054],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/DLF_Mall_of_India_%2841791%29.jpg/960px-DLF_Mall_of_India_%2841791%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:DLF_Mall_of_India_(41791).jpg","by":"Kishy-edits","lic":"CC BY-SA 4.0","cap":"DLF Mall of India","w":3072},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/DLF_Mall_of_India_from_inside_02.jpg/960px-DLF_Mall_of_India_from_inside_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:DLF_Mall_of_India_from_inside_02.jpg","by":"AjayDas","lic":"CC BY-SA 4.0","cap":"DLF Mall of India from inside","w":4032}],"more":"https://en.wikipedia.org/wiki/Noida"},{"name":"Humayun's Tomb","type":"view","day":1,"why":"A 16th-century Mughal garden tomb and UNESCO World Heritage Site, and the first stop after crossing the Yamuna.","tip":"Closing time is reported as 5:30 PM by some sites and 7:30 PM by Delhi Tourism, so arrive by 4 PM. Indian adults are reported to pay Rs 35 to 40.","has":["fuel","food","atm","medical"],"about":"The tomb of the Mughal emperor Humayun, commissioned by his chief consort Bega Begum in 1558. It was the first garden-tomb on the Indian subcontinent.","km":11.8,"alt":210,"pos":[77.25009,28.59492],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Humayun%27s_Tomb-Delhi_front_view.jpg/960px-Humayun%27s_Tomb-Delhi_front_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Humayun%27s_Tomb-Delhi_front_view.jpg","by":"Komal Sambhudas","lic":"CC0","cap":"Front View of Humayun's Tomb","w":8160},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Humayun%27s_Tomb%2C_Delhi_1.jpg/960px-Humayun%27s_Tomb%2C_Delhi_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Humayun%27s_Tomb,_Delhi_1.jpg","by":"Naveen R Gowda","lic":"CC BY-SA 4.0","cap":"Humayun's tomb is the tomb of Mughal Emperor Humayun situated in Delhi, India. The tomb was commissioned by Humayun's first wife and chief consort, Empress Bega","w":4008}],"more":"https://en.wikipedia.org/wiki/Humayun%27s_tomb"},{"name":"Lodhi Garden","type":"view","day":1,"why":"A large city park with 15th and 16th century tombs and open lawns. Free to enter and a good place to walk off the drive.","tip":"Reported open 6 AM to 8 PM from October to March. Parking is reported as limited at weekends, so go early.","has":["fuel","food","atm","medical"],"about":"A 90-acre city park in New Delhi with tombs from the Sayyid and Lodi dynasties, including the Shisha Gumbad and the Bara Gumbad.","km":15.4,"alt":220,"pos":[77.22158,28.59706],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Lodhi_Garden_Tomb_2019.jpg/960px-Lodhi_Garden_Tomb_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Lodhi_Garden_Tomb_2019.jpg","by":"Tarun Kumar Sambhariya","lic":"CC BY-SA 4.0","cap":"This image contain one the various tomb situated in the Lodhi Garden.","w":5184},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/A_street_at_Lodhi_Gardens%2C_Delhi.jpg/960px-A_street_at_Lodhi_Gardens%2C_Delhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:A_street_at_Lodhi_Gardens,_Delhi.jpg","by":"Slyronit","lic":"CC BY-SA 4.0","cap":"A street at Lodhi Gardens, Delhi","w":6000},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Athpulla_bridge%2C_Lodhi_Gardens%2C_Delhi.jpg/960px-Athpulla_bridge%2C_Lodhi_Gardens%2C_Delhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Athpulla_bridge,_Lodhi_Gardens,_Delhi.jpg","by":"Slyronit","lic":"CC BY-SA 4.0","cap":"Athpulla bridge, Lodhi Gardens, Delhi","w":6000}],"more":"https://en.wikipedia.org/wiki/Lodi_Gardens"},{"name":"Hauz Khas Village","type":"food","day":1,"why":"The easiest lunch stop on the route: cafes and restaurants beside a 14th-century reservoir and ruined madrasa.","tip":"One multi-level car park fills early, and guides advise against driving in on Saturday nights. Arrive by lunchtime.","has":["fuel","food","atm","medical"],"about":"A South Delhi neighbourhood built around the historic Hauz Khas Complex, a medieval reservoir surrounded by ruins.","km":22.6,"alt":230,"pos":[77.19419,28.55364],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Hauz_Khas_Madrasa_complex_%283546778119%29.jpg/960px-Hauz_Khas_Madrasa_complex_%283546778119%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Hauz_Khas_Madrasa_complex_(3546778119).jpg","by":"Varun Shiv Kapur from New Delhi, India","lic":"CC BY 2.0","cap":"Madrasa complex Hauz Khas Complex, Delhi","w":2048},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Hauz_Khas_Fort_complex_at_sunset.jpg/960px-Hauz_Khas_Fort_complex_at_sunset.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Hauz_Khas_Fort_complex_at_sunset.jpg","by":"Ujala.chowdhry","lic":"CC BY-SA 4.0","cap":"This is a photo of ASI monument number","w":4835},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hauz_khas_Lake%2C_Delhi_India.jpg/960px-Hauz_khas_Lake%2C_Delhi_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Hauz_khas_Lake,_Delhi_India.jpg","by":"SURAJ PANDEY 8742","lic":"CC BY-SA 4.0","cap":"Hauz khas Lake","w":3264}],"more":"https://en.wikipedia.org/wiki/Hauz_Khas"},{"name":"Qutub Minar","type":"view","day":1,"why":"A minaret of about 73 m begun in the late 12th century, with the Iron Pillar and ruins around it. A UNESCO World Heritage Site.","tip":"Reported hours differ (7 AM to 5 PM, 6 AM to 6 PM and later), so confirm first. ASI lists Rs 35 online and Rs 40 at the counter for Indians, free for children under 15.","has":["fuel","food","atm","medical"],"about":"A minaret and victory tower in Mehrauli, built mostly between 1199 and 1220, with 399 steps. It is the centrepiece of the Qutb complex.","km":28.7,"alt":250,"pos":[77.18438,28.52482],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/A_Potrait_view_of_Qutub_Minar.jpg/960px-A_Potrait_view_of_Qutub_Minar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:A_Potrait_view_of_Qutub_Minar.jpg","by":"IM3847","lic":"CC BY-SA 4.0","cap":"A Potrait view of Qutub Minar","w":3264},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Qutub_Minar_with_other_Monuments_03.jpg/960px-Qutub_Minar_with_other_Monuments_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Qutub_Minar_with_other_Monuments_03.jpg","by":"Indrajit Das","lic":"CC BY-SA 4.0","cap":"Views of Kutub Minar with other Monuments inside the Qutb Minar complex,Delhi, India.","w":2592},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Qutub_Minar_Yashasvi.jpg/960px-Qutub_Minar_Yashasvi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Qutub_Minar_Yashasvi.jpg","by":"Yashasvi Sangwan","lic":"CC BY-SA 4.0","cap":"Qutub Minar, the tallest brick minaret in the world .","w":3497}],"more":"https://en.wikipedia.org/wiki/Qutb_Minar"},{"name":"DLF Cyber Hub","type":"finish","day":1,"why":"A dining and shopping strip in Cyber City with many restaurants. A good place to end the drive.","tip":"Weekend evenings are busy, so expect crowds. Parking rates were not found; check with Cyber Hub before you go.","has":["fuel","food","atm","medical"],"about":"A dining and events strip in Sector 25A, Gurugram, set in the DLF Cyber City office district.","km":45.9,"alt":230,"pos":[77.08808,28.49537],"img":[{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/DLF_Cyber_Hub%2C_Gurgaon.jpg/960px-DLF_Cyber_Hub%2C_Gurgaon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:DLF_Cyber_Hub,_Gurgaon.jpg","by":"Slyronit","lic":"CC BY-SA 4.0","cap":"DLF Cyber Hub, Gurgaon","w":4760},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/DLF_Cyber_Hub%2C_Gurgaon_2.jpg/960px-DLF_Cyber_Hub%2C_Gurgaon_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:DLF_Cyber_Hub,_Gurgaon_2.jpg","by":"Slyronit","lic":"CC BY-SA 4.0","cap":"DLF Cyber Hub, Gurgaon","w":1536},{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Great_Ambience_of_a_hotel_at_DLF_Cyber_Hub.jpg/960px-Great_Ambience_of_a_hotel_at_DLF_Cyber_Hub.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","p":"https://commons.wikimedia.org/wiki/File:Great_Ambience_of_a_hotel_at_DLF_Cyber_Hub.jpg","by":"ADARSH23456789","lic":"CC0","cap":"Great Ambience of a hotel at DLF Cyber Hub","w":4284}]}],"total_km":45.9,"line":[7732294,2857054,-17,-140,-12,1,21,173,-148,153,125,110,-6,51,-381,314,-499,-340,-410,-135,-154,-11,-124,26,-143,80,-214,233,-158,263,-153,114,-116,47,-222,27,-167,-26,-911,-384,-157,-38,-151,-6,-179,28,-197,80,-463,383,-80,40,-133,29,-137,-11,-143,-59,-371,-323,-766,-502,-627,845,-56,186,139,6,5,95,58,163,-24,83,-145,126,32,102,53,44,-5,249,55,10,25,25,-8,79,-38,31,-16,262,-124,-5,-143,-40,-125,-3,-101,-74,-310,-3,-79,-73,7,-35,-31,-21,-200,12,-175,-32,-229,-10,-545,-72,-429,-85,-429,-48,-37,650,-29,13,-257,-13,-108,92,-30,2,-621,-632,15,-238,-46,-379,-12,-305,-95,-325,-180,-432,-66,-455,-61,-146,-65,-249,-23,-468,-102,-582,-236,-500,55,155,-806,218,-79,20,-61,-6,-74,-47,-34,-70,51,85,70,36,48,2,885,-238,165,344,-217,-491,-129,-378,-314,-612,-61,-167,-286,-594,-181,-206,-435,-286,-210,-202,-54,-84,-18,1,-13,89,-256,-6,-22,-39,4,-123,-134,-97,-100,-125,-54,28,-249,-2,-107,25,-113,-3,-36,-31,-70,59,-37,63,-330,67,-78,-131,-21,-72,-75,-2,-123,-41,-102,1,-65,-55,-169,-74,-174,-23,-424,-233,-201,356,-281,312,-225,170,-404,234,-227,190,-274,182,-404,423,-243,85,-342,40,-270,181,-189,188,-124,309,-353,175,-133,-98,-298,-148,-86,-61,-75,-109,-194,-412,-112,-109,-917,-476,-101,-89,-96,-133,-862,-1276,-229,-369,-22,-148,108,-153,97,-215,16,-65,-5,-185,-57,-152,-301,-394,-26,-60,-180,-218,297,-206,24,-36,-9,-81,-168,-289,-20,-4,-14,24,162,305,-13,52,-164,103,-183,-371,-35,-17,-38,11,-141,169,65,83,41,-46,37,29],"profile":[201,201,201,202,203,204,204,202,202,202,203,201,202,204,205,206,205,205,202,200,200,200,198,200,201,202,202,203,204,203,202,201,203,204,205,204,204,202,202,202,203,203,203,203,204,205,205,204,202,200,201,202,203,203,203,205,205,205,204,206,206,205,203,203,202,202,202,204,206,207,205,205,204,205,208,210,210,210,211,212,211,211,211,211,211,212,213,214,216,216,213,211,208,208,209,210,210,211,211,210,209,209,207,208,209,210,211,212,212,211,209,208,208,208,208,207,208,211,212,214,214,215,215,216,215,213,212,212,212,212,212,213,213,212,212,212,213,212,212,213,215,216,216,217,218,216,216,214,214,215,216,217,217,216,217,217,218,217,218,220,221,219,219,219,217,216,217,218,217,216,216,217,217,216,216,216,216,216,216,214,215,216,218,219,218,217,217,217,217,217,217,216,217,220,222,222,222,220,219,220,220,220,220,220,220,221,219,219,221,222,222,222,225,227,227,224,225,226,227,227,229,230,231,232,234,235,235,235,235,234,232,231,230,229,227,227,226,225,223,223,222,222,221,222,222,222,222,225,225,225,225,226,227,227,228,228,229,230,230,229,230,230,231,231,232,232,231,231,231,231,231,231,234,237,240,242,242,242,243,245,247,249,249,250,252,253,254,254,256,256,258,262,264,263,263,265,268,270,269,267,268,269,270,271,271,270,268,266,264,264,267,269,270,269,270,271,272,273,272,272,272,273,274,273,273,272,273,274,273,271,270,267,266,266,267,266,265,265,264,262,263,263,265,264,264,263,263,262,261,258,254,253,252,252,251,251,251,250,250,250,249,247,246,246,243,241,242,242,242,243,243,243,243,245,244,242,242,242,242,241,240,240,240,239,240,239,238,238,239,239,239,240,240,241,240,240,239,238,239,239,239,240,241,240,239,237,236,238,241,240,240,240,238,236,235,236,236,235,236,238,237,237,239,243,246,245,244,244,244,245,244,245,243,242,250,252,248,243,245,244,243,241,240,240,242,243,244,244,242,239,240,241,243,244,242,241,241,240,238,235],"profile_step_km":0.1,"tunnels":[],"places":[{"c":"atm","n":"Kotak Mahindra Bank","k":"Bank","p":[77.32417,28.5702],"km":0.0,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"","k":"ATM","p":[77.32429,28.57092],"km":0.0,"off":0.1,"s":0,"d":0.1,"b":"Western Union"},{"c":"atm","n":"Utkarsh Small Finance Bank","k":"Bank","p":[77.3243,28.57088],"km":0.0,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"Union Bank of India","k":"ATM","p":[77.32515,28.57079],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Bandhan Bank","k":"Bank","p":[77.32512,28.57078],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Bank of India","k":"Bank","p":[77.32502,28.57071],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"DCB Bank","k":"Bank","p":[77.32516,28.57056],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Federal Bank","k":"Bank","p":[77.3252,28.5706],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Shivalik Bank","k":"Bank","p":[77.32524,28.57063],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Union Bank of India","k":"Bank","p":[77.33283,28.57039],"km":0.0,"off":1.0,"s":0,"d":1.0,"w":"https://www.unionbankofindia.co.in/"},{"c":"food","n":"Gold","k":"Restaurant","p":[77.32366,28.57043],"km":0.0,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Bikkgane Biryani","k":"Restaurant","p":[77.32421,28.57013],"km":0.0,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Bheemeshwara","k":"Restaurant","p":[77.32421,28.57014],"km":0.0,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Bikanere","k":"Restaurant","p":[77.32493,28.57096],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Xero Degrees","k":"Fast food","p":[77.32458,28.57053],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Domino's","k":"Fast food","p":[77.32467,28.57045],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Subway","k":"Fast food","p":[77.32474,28.57077],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"The Champaran's Kitchen","k":"Restaurant","p":[77.32469,28.57073],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"La Pino'z Pizza","k":"Fast food","p":[77.32511,28.57076],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Chinese Wok","k":"Fast food","p":[77.32499,28.57068],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Alakauser","k":"Restaurant","p":[77.32524,28.57056],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Metro Dhaba","k":"Restaurant","p":[77.32586,28.57058],"km":0.0,"off":0.3,"s":0,"d":0.3,"h":"10:00-12:00","t":"+91 120 65 42433, +91 120 42 42433, +91 92134 42433"},{"c":"food","n":"Aggarwal Bikaneri Sweets","k":"Restaurant","p":[77.32584,28.57067],"km":0.0,"off":0.3,"s":0,"d":0.3,"h":"Mo-Su 08:30-23:00","t":"08287872020","w":"www.absnoida.com"},{"c":"food","n":"Bhola Shake and Juice","k":"Fast food","p":[77.33287,28.57043],"km":0.0,"off":1.0,"s":0,"d":1.0},{"c":"medical","n":"Kaya Skin Clinic","k":"Clinic","p":[77.32406,28.57074],"km":0.0,"off":0.1,"s":0,"d":0.1,"h":"Mo-Fr 10:00-20:00"},{"c":"medical","n":"Vinayak Hospital","k":"Hospital","p":[77.32809,28.5712],"km":0.0,"off":0.5,"s":0,"d":0.5},{"c":"stay","n":"Mosaic","k":"Hotel","p":[77.32523,28.57105],"km":0.0,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"HDFC Bank","k":"Bank","p":[77.32419,28.56987],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"Union Bank of India","k":"Bank","p":[77.32419,28.56994],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"State Bank of India","k":"Bank","p":[77.32399,28.56984],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Barista","k":"Cafe","p":[77.32398,28.5696],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Bamboo Shoots","k":"Restaurant","p":[77.32399,28.56977],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Aggarwal","k":"Restaurant","p":[77.32361,28.56979],"km":0.1,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Gupta Ji Food Corner","k":"Restaurant","p":[77.32501,28.56938],"km":0.1,"off":0.2,"s":0,"d":0.2,"t":"880074955"},{"c":"food","n":"Baby Dragon","k":"Restaurant","p":[77.32398,28.56952],"km":0.1,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Karim's","k":"Restaurant","p":[77.32395,28.5692],"km":0.1,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Desi Vibes","k":"Restaurant","p":[77.32413,28.56936],"km":0.1,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"McDonald's","k":"Fast food","p":[77.32451,28.5691],"km":0.1,"off":0.2,"s":0,"d":0.2},{"c":"medical","n":"DHI Hair Restoration Clinic","k":"Clinic","p":[77.32396,28.56925],"km":0.1,"off":0.1,"s":0,"d":0.2,"t":"+91 8471007200","b":"DHI"},{"c":"atm","n":"IDFC First Bank","k":"Bank","p":[77.32416,28.569],"km":0.2,"off":0.1,"s":0,"d":0.2},{"c":"atm","n":"IndusInd Bank","k":"ATM","p":[77.32459,28.56903],"km":0.2,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"RBL Bank","k":"Bank","p":[77.32494,28.5686],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"atm","n":"Axis Bank","k":"Bank","p":[77.3249,28.56856],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"atm","n":"Ujjivan Small Finance Bank","k":"Bank","p":[77.32479,28.56855],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"atm","n":"","k":"ATM","p":[77.32092,28.56727],"km":0.2,"off":0.3,"s":0,"d":0.4,"h":"24/7","b":"IndusInd Bank"},{"c":"food","n":"","k":"Restaurant","p":[77.32393,28.56902],"km":0.2,"off":0.1,"s":0,"d":0.2,"w":"https://nazeerfoods.com"},{"c":"food","n":"Desi Vibes","k":"Restaurant","p":[77.32394,28.56908],"km":0.2,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Dhaba At Atta","k":"Restaurant","p":[77.3241,28.56905],"km":0.2,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Reader's Coffee House","k":"Cafe","p":[77.32444,28.56885],"km":0.2,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Global Bites","k":"Restaurant","p":[77.32479,28.56882],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"food","n":"KFC","k":"Fast food","p":[77.32491,28.56872],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"food","n":"Blue Tokai","k":"Cafe","p":[77.32484,28.56852],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"food","n":"Retrolivious Cafe","k":"Cafe","p":[77.32475,28.56859],"km":0.2,"off":0.2,"s":0,"d":0.3},{"c":"food","n":"Carl's Jr.","k":"Fast food","p":[77.32128,28.56771],"km":0.2,"off":0.2,"s":0,"d":0.4,"h":"Mo-Su 11:00-23:00","t":"+91 74002 74002","w":"http://carlsjr.in/delivery/"},{"c":"food","n":"Pizza Hut","k":"Restaurant","p":[77.32131,28.56748],"km":0.2,"off":0.2,"s":0,"d":0.4},{"c":"food","n":"Taco Bell","k":"Fast food","p":[77.3212,28.56726],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Subway","k":"Fast food","p":[77.32083,28.56731],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Domino's","k":"Fast food","p":[77.32103,28.56751],"km":0.2,"off":0.2,"s":0,"d":0.4},{"c":"food","n":"Burger King","k":"Fast food","p":[77.32125,28.56728],"km":0.2,"off":0.2,"s":0,"d":0.4},{"c":"food","n":"Pizza Express","k":"Fast food","p":[77.32073,28.56749],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Rolls King","k":"Fast food","p":[77.32089,28.56716],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Khan Chacha","k":"Fast food","p":[77.32089,28.5672],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Wow! Momo","k":"Fast food","p":[77.32082,28.56735],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Berry Brothers","k":"Fast food","p":[77.32109,28.56732],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Vaango!","k":"Fast food","p":[77.32114,28.56726],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Ka Se Kulcha","k":"Fast food","p":[77.32085,28.56728],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Fat Tiger","k":"Fast food","p":[77.32109,28.5673],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Social","k":"Restaurant","p":[77.3206,28.56721],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"food","n":"Costa Coffee","k":"Cafe","p":[77.32133,28.56748],"km":0.2,"off":0.2,"s":0,"d":0.4,"b":"Costa"},{"c":"food","n":"Starbucks","k":"Cafe","p":[77.32139,28.5674],"km":0.2,"off":0.2,"s":0,"d":0.4},{"c":"food","n":"Masia","k":"Restaurant","p":[77.32355,28.56424],"km":0.2,"off":0.6,"s":0,"d":0.7},{"c":"food","n":"Barish","k":"Restaurant","p":[77.32395,28.56416],"km":0.2,"off":0.6,"s":0,"d":0.7},{"c":"food","n":"Begam","k":"Restaurant","p":[77.32372,28.56381],"km":0.2,"off":0.6,"s":0,"d":0.8},{"c":"food","n":"Noor","k":"Restaurant","p":[77.32346,28.56368],"km":0.2,"off":0.6,"s":0,"d":0.8},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.32566,28.56812],"km":0.2,"off":0.3,"s":0,"d":0.4},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.32355,28.55587],"km":0.2,"off":1.5,"s":0,"d":1.6},{"c":"stay","n":"Radisson Blu MBD Hote","k":"Hotel","p":[77.32255,28.56852],"km":0.2,"off":0.1,"s":0,"d":0.2,"b":"Radisson Blu"},{"c":"atm","n":"Standard Chartered","k":"Bank","p":[77.3234,28.5712],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"HSBC","k":"Bank","p":[77.32317,28.57171],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"Deutsche Bank","k":"Bank","p":[77.32411,28.57128],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"Citibank","k":"Bank","p":[77.32326,28.57127],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"","k":"ATM","p":[77.3243,28.57115],"km":0.4,"off":0.1,"s":0,"d":0.1,"b":"State Bank of India"},{"c":"atm","n":"Kotak Mahindra","k":"Bank","p":[77.32411,28.57131],"km":0.4,"off":0.1,"s":0,"d":0.1,"b":"Kotak Mahindra Bank"},{"c":"atm","n":"AU Small Finance Bank","k":"Bank","p":[77.32434,28.57144],"km":0.4,"off":0.2,"s":0,"d":0.2},{"c":"atm","n":"Bank of Baroda","k":"Bank","p":[77.32432,28.57121],"km":0.4,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Gola Sizzlers","k":"Restaurant","p":[77.32363,28.57096],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"The Dakshiini Cafe","k":"Fast food","p":[77.32431,28.57105],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Barista","k":"Cafe","p":[77.32365,28.57096],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"food","n":"Da Flamingo","k":"Fast food","p":[77.32433,28.57137],"km":0.4,"off":0.2,"s":0,"d":0.2},{"c":"food","n":"Starbucks","k":"Cafe","p":[77.32412,28.57144],"km":0.4,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"The Noida Canteen","k":"Restaurant","p":[77.32431,28.57128],"km":0.4,"off":0.1,"s":0,"d":0.2},{"c":"food","n":"Bikanervala","k":"Fast food","p":[77.32448,28.5719],"km":0.4,"off":0.2,"s":0,"d":0.2,"h":"08:00-23:00"},{"c":"medical","n":"Hear Clear","k":"Clinic","p":[77.32407,28.57094],"km":0.4,"off":0.1,"s":0,"d":0.1},{"c":"atm","n":"HDFC Bank","k":"Bank","p":[77.32191,28.57233],"km":0.5,"off":0.0,"s":0,"d":0.2,"w":"https://www.hdfcbank.com"},{"c":"food","n":"Sagar Ratna","k":"Fast food","p":[77.32229,28.57241],"km":0.6,"off":0.1,"s":0,"d":0.2},{"c":"medical","n":"Sangal Eye Clinic","k":"Clinic","p":[77.32188,28.57325],"km":0.7,"off":0.0,"s":0,"d":0.3},{"c":"food","n":"Fit Food 27","k":"Cafe","p":[77.32822,28.5743],"km":0.8,"off":0.6,"s":0,"d":0.7},{"c":"medical","n":"Max Hospital","k":"Hospital","p":[77.323,28.57421],"km":0.8,"off":0.0,"s":0,"d":0.4,"w":"www.maxhealthcare.com"},{"c":"medical","n":"Manvi Womens Clinic","k":"Clinic","p":[77.32442,28.57521],"km":0.8,"off":0.2,"s":0,"d":0.5},{"c":"medical","n":"Agarwal Eye and Dental Care Center","k":"Clinic","p":[77.3235,28.57458],"km":0.8,"off":0.1,"s":0,"d":0.5},{"c":"medical","n":"Indo Gulf Hospital & Diagnostics","k":"Hospital","p":[77.32724,28.57719],"km":0.8,"off":0.6,"s":0,"d":0.9,"w":"https://indogulfhospital.com/"},{"c":"medical","n":"Friends Eye and Child Care Clinic","k":"Clinic","p":[77.3218,28.57414],"km":0.9,"off":0.0,"s":0,"d":0.4},{"c":"medical","n":"Amar Medical Centre","k":"Clinic","p":[77.32457,28.57873],"km":1.0,"off":0.5,"s":0,"d":0.9},{"c":"fuel","n":"IndianOil","k":"Petrol pump","p":[77.29675,28.59363],"km":4.0,"off":1.5,"s":0,"d":3.6,"h":"Mo-Su 06:00-23:00"},{"c":"fuel","n":"HP (NFC)","k":"Petrol pump","p":[77.25986,28.57125],"km":8.4,"off":0.2,"s":1,"d":2.8,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian oil","k":"Petrol pump","p":[77.25302,28.56819],"km":8.5,"off":0.7,"s":1,"d":3.0},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.26474,28.56325],"km":8.5,"off":1.2,"s":1,"d":3.8,"h":"24/7"},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.26524,28.56232],"km":8.5,"off":1.3,"s":1,"d":3.9,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.26625,28.56235],"km":8.5,"off":1.4,"s":1,"d":4.0,"h":"Mo-Su,PH 00:00+"},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.25734,28.57427],"km":8.7,"off":0.0,"s":1,"d":2.4},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.26023,28.58596],"km":10.2,"off":0.7,"s":1,"d":1.4},{"c":"medical","n":"Tibetan Medical and Astro Institute","k":"Hospital","p":[77.2515,28.58783],"km":10.6,"off":0.0,"s":1,"d":0.8},{"c":"atm","n":"","k":"ATM","p":[77.25332,28.58862],"km":10.7,"off":0.1,"s":1,"d":0.8,"h":"24/7","b":"State Bank of India"},{"c":"atm","n":"","k":"ATM","p":[77.25325,28.58862],"km":10.7,"off":0.1,"s":1,"d":0.8,"b":"Bank of Maharashtra"},{"c":"atm","n":"","k":"ATM","p":[77.25328,28.58862],"km":10.7,"off":0.1,"s":1,"d":0.8,"b":"Punjab National Bank"},{"c":"food","n":"Comesum","k":"Fast food","p":[77.25369,28.58835],"km":10.7,"off":0.1,"s":1,"d":0.8},{"c":"medical","n":"Urban UPC Dispensary","k":"Clinic","p":[77.25587,28.58811],"km":10.7,"off":0.3,"s":1,"d":0.9},{"c":"food","n":"Aneja Restaurant","k":"Fast food","p":[77.25252,28.58945],"km":10.8,"off":0.0,"s":1,"d":0.7},{"c":"medical","n":"Luthra Chemist","k":"Pharmacy","p":[77.25253,28.58969],"km":10.8,"off":0.0,"s":1,"d":0.6,"t":"+91-11-4182-5113"},{"c":"medical","n":"Parkash Medicos","k":"Pharmacy","p":[77.25252,28.58952],"km":10.8,"off":0.0,"s":1,"d":0.6},{"c":"stay","n":"Comfort Lodge","k":"Hotel","p":[77.25247,28.58952],"km":10.8,"off":0.0,"s":1,"d":0.6},{"c":"food","n":"","k":"Cafe","p":[77.2525,28.59037],"km":10.9,"off":0.0,"s":1,"d":0.6},{"c":"stay","n":"b nineteen","k":"Hotel","p":[77.25216,28.59118],"km":11.0,"off":0.0,"s":1,"d":0.5,"t":"+91-11-41825500","w":"https://bnineteen.com/"},{"c":"food","n":"Coffee Break","k":"Cafe","p":[77.25638,28.59086],"km":11.1,"off":0.3,"s":1,"d":0.8},{"c":"food","n":"","k":"Cafe","p":[77.25642,28.59269],"km":11.2,"off":0.3,"s":1,"d":0.7},{"c":"sight","n":"Humayun's Tomb","k":"Attraction","p":[77.25065,28.59329],"km":11.8,"off":0.2,"s":1,"d":0.2,"t":"+91 11 2435 5275"},{"c":"food","n":"","k":"Cafe","p":[77.24608,28.5985],"km":11.9,"off":0.5,"s":1,"d":0.6},{"c":"sight","n":"Humayun's Tomb Complex","k":"Attraction","p":[77.24865,28.59296],"km":12.0,"off":0.2,"s":1,"d":0.3,"h":"Mo-Su sunrise-sunset; sunset-21:00"},{"c":"sight","n":"Arab Sarai","k":"Attraction","p":[77.24825,28.59136],"km":12.0,"off":0.3,"s":1,"d":0.4},{"c":"food","n":"","k":"Cafe","p":[77.24546,28.59306],"km":12.3,"off":0.1,"s":1,"d":0.5},{"c":"fuel","n":"HP Petrol Pump","k":"Petrol pump","p":[77.24056,28.60623],"km":12.3,"off":1.4,"s":1,"d":1.6,"b":"Hindustan Petroleum"},{"c":"stay","n":"Maulsari","k":"Guest house","p":[77.24194,28.59888],"km":12.3,"off":0.6,"s":1,"d":0.9,"b":"Rishi Jindal"},{"c":"food","n":"Karim's","k":"Restaurant","p":[77.24367,28.59116],"km":12.5,"off":0.2,"s":1,"d":0.8},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.24592,28.5895],"km":12.5,"off":0.4,"s":1,"d":0.7},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.24668,28.58917],"km":12.5,"off":0.5,"s":1,"d":0.7,"b":"Hindustan Petroleum"},{"c":"medical","n":"Chemist Shop","k":"Pharmacy","p":[77.24346,28.59163],"km":12.6,"off":0.1,"s":1,"d":0.7},{"c":"sight","n":"Barakhamba's Tomb","k":"Attraction","p":[77.24252,28.5925],"km":12.7,"off":0.0,"s":1,"d":0.8},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.24136,28.58701],"km":12.9,"off":0.6,"s":1,"d":1.2},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.24041,28.58578],"km":12.9,"off":0.8,"s":1,"d":1.4,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.23759,28.59243],"km":13.1,"off":0.0,"s":1,"d":1.3},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.23717,28.602],"km":13.1,"off":1.1,"s":1,"d":1.5},{"c":"fuel","n":"IGL","k":"Petrol pump","p":[77.23554,28.58734],"km":13.4,"off":0.5,"s":1,"d":1.7,"h":"24/7"},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.22996,28.59096],"km":13.9,"off":0.0,"s":2,"d":1.1,"b":"Hindustan Petroleum"},{"c":"food","n":"The Habitat Hub","k":"Restaurant","p":[77.22574,28.58922],"km":14.3,"off":0.2,"s":2,"d":1.0},{"c":"atm","n":"India Post Payments Bank","k":"ATM","p":[77.21905,28.58967],"km":14.5,"off":0.5,"s":2,"d":0.9},{"c":"food","n":"Garden Chef","k":"Fast food","p":[77.21959,28.58992],"km":14.5,"off":0.4,"s":2,"d":0.8},{"c":"food","n":"","k":"Cafe","p":[77.21957,28.58954],"km":14.5,"off":0.4,"s":2,"d":0.9,"h":"Mo-Su 09:00-21:00"},{"c":"atm","n":"Bank of India","k":"Bank","p":[77.22224,28.59227],"km":14.7,"off":0.1,"s":2,"d":0.5},{"c":"atm","n":"","k":"ATM","p":[77.22381,28.59323],"km":14.8,"off":0.0,"s":2,"d":0.5},{"c":"atm","n":"Central Bank of India","k":"ATM","p":[77.22644,28.6009],"km":15.3,"off":0.5,"s":2,"d":0.6},{"c":"atm","n":"Punjab National Bank","k":"Bank","p":[77.22748,28.60023],"km":15.3,"off":0.5,"s":2,"d":0.7},{"c":"atm","n":"HDFC Bank","k":"ATM","p":[77.22759,28.6007],"km":15.3,"off":0.6,"s":2,"d":0.7,"h":"24/7"},{"c":"atm","n":"Axis Bank","k":"ATM","p":[77.22783,28.60051],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"atm","n":"HDFC Bank","k":"Bank","p":[77.22762,28.60068],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"atm","n":"Axis Bank","k":"Bank","p":[77.22783,28.60048],"km":15.3,"off":0.6,"s":2,"d":0.7,"h":"Mo-Sa 09:30-15:30; Su,Sa[2,4] off"},{"c":"food","n":"","k":"Restaurant","p":[77.2251,28.59953],"km":15.3,"off":0.3,"s":2,"d":0.4,"w":"http://khanchancha.in"},{"c":"food","n":"Good Earth","k":"Restaurant","p":[77.22639,28.59953],"km":15.3,"off":0.4,"s":2,"d":0.5,"w":"https://www.goodearth.in/"},{"c":"food","n":"Fat Lulu's","k":"Restaurant","p":[77.22629,28.59964],"km":15.3,"off":0.4,"s":2,"d":0.5},{"c":"food","n":"OTB","k":"Cafe","p":[77.22619,28.59977],"km":15.3,"off":0.4,"s":2,"d":0.5},{"c":"food","n":"Blue Tokai Coffee Roasters","k":"Cafe","p":[77.22618,28.59972],"km":15.3,"off":0.4,"s":2,"d":0.5,"h":"07:00-23:00","t":"+91 98219 84555","w":"https://bluetokaicoffee.com/pages/blue-tokai-coffee-roasters-khan-market"},{"c":"food","n":"The Big Chill","k":"Cafe","p":[77.22614,28.59977],"km":15.3,"off":0.4,"s":2,"d":0.5},{"c":"food","n":"","k":"Cafe","p":[77.22634,28.59987],"km":15.3,"off":0.4,"s":2,"d":0.6},{"c":"food","n":"Laziz Kabab","k":"Fast food","p":[77.22574,28.60066],"km":15.3,"off":0.5,"s":2,"d":0.6},{"c":"food","n":"Gola Sizzlers","k":"Restaurant","p":[77.22681,28.60011],"km":15.3,"off":0.5,"s":2,"d":0.6},{"c":"food","n":"Cicchetti Italiano","k":"Restaurant","p":[77.22635,28.59986],"km":15.3,"off":0.4,"s":2,"d":0.6},{"c":"food","n":"The Grammar Room","k":"Restaurant","p":[77.22623,28.60001],"km":15.3,"off":0.4,"s":2,"d":0.6},{"c":"food","n":"Cafe Turtle","k":"Cafe","p":[77.22735,28.6002],"km":15.3,"off":0.5,"s":2,"d":0.7,"t":"+911124655641","w":"https://cafeturtle.com/"},{"c":"food","n":"Smokeys","k":"Restaurant","p":[77.22733,28.60058],"km":15.3,"off":0.6,"s":2,"d":0.7,"t":"+911124611551","w":"https://smokehousegrill.in/"},{"c":"food","n":"Big Chill Restaurant","k":"Restaurant","p":[77.22751,28.60065],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Wok In The Clouds","k":"Restaurant","p":[77.22738,28.60056],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Khan Chacha","k":"Fast food","p":[77.2273,28.6007],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Starbucks","k":"Cafe","p":[77.22706,28.60086],"km":15.3,"off":0.6,"s":2,"d":0.7,"h":"08:00-01:00"},{"c":"food","n":"Salerm Javed","k":"Restaurant","p":[77.2272,28.60094],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Cafe Delhi Heights","k":"Cafe","p":[77.22744,28.60024],"km":15.3,"off":0.5,"s":2,"d":0.7,"t":"+919643254033"},{"c":"food","n":"Anglow","k":"Restaurant","p":[77.22728,28.6003],"km":15.3,"off":0.5,"s":2,"d":0.7,"h":"Mon-Su 12:00-00:00","t":"+919999886558"},{"c":"food","n":"","k":"Fast food","p":[77.22703,28.60132],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"","k":"Fast food","p":[77.22706,28.6013],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Costa Coffee","k":"Cafe","p":[77.22762,28.60032],"km":15.3,"off":0.6,"s":2,"d":0.7,"b":"Costa"},{"c":"food","n":"La Vie Pizzeria","k":"Fast food","p":[77.22743,28.60123],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"food","n":"Latitude","k":"Restaurant","p":[77.22796,28.60214],"km":15.3,"off":0.7,"s":2,"d":0.8},{"c":"food","n":"South Indian Food","k":"Restaurant","p":[77.22808,28.60247],"km":15.3,"off":0.8,"s":2,"d":0.9,"t":"9312051270"},{"c":"food","n":"Qureshi kabab","k":"Restaurant","p":[77.22813,28.60255],"km":15.3,"off":0.8,"s":2,"d":0.9},{"c":"food","n":"Lutyens's","k":"Restaurant","p":[77.22793,28.60251],"km":15.3,"off":0.8,"s":2,"d":0.9},{"c":"fuel","n":"Jiwan Service Station","k":"Petrol pump","p":[77.22456,28.60451],"km":15.3,"off":0.8,"s":2,"d":0.9,"h":"24/7","b":"Bharat Petroleum"},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.23,28.60212],"km":15.3,"off":0.9,"s":2,"d":1.0,"b":"Hindustan Petroleum"},{"c":"medical","n":"Preet Medicos","k":"Pharmacy","p":[77.22703,28.60025],"km":15.3,"off":0.5,"s":2,"d":0.6},{"c":"medical","n":"Youplus","k":"Pharmacy","p":[77.22719,28.60063],"km":15.3,"off":0.6,"s":2,"d":0.7},{"c":"medical","n":"Anand Drug Store","k":"Pharmacy","p":[77.22743,28.60013],"km":15.3,"off":0.5,"s":2,"d":0.7,"t":"9310353839"},{"c":"medical","n":"CGHS Dispensary Pandara Road","k":"Clinic","p":[77.22792,28.60338],"km":15.3,"off":0.8,"s":2,"d":0.9,"t":"011-23385040"},{"c":"medical","n":"NDMC Dispensary","k":"Clinic","p":[77.2308,28.60017],"km":15.3,"off":0.8,"s":2,"d":1.0,"t":"011-24646844"},{"c":"medical","n":"Golf Link Allopathic Dispensary","k":"Clinic","p":[77.23065,28.60029],"km":15.3,"off":0.8,"s":2,"d":1.0,"t":"011-24652762"},{"c":"repair","n":"Royal Endfield","k":"Motorcycle shop","p":[77.2279,28.59908],"km":15.3,"off":0.5,"s":2,"d":0.7},{"c":"stay","n":"The Ambassador","k":"Hotel","p":[77.22885,28.60174],"km":15.3,"off":0.8,"s":2,"d":0.9,"t":"+91 11 6626 1000","w":"https://www.vivantabytaj.com/Ambassador-New-Delhi/Overview.html","b":"Vivanta by Taj"},{"c":"stay","n":"The Taj Mahal Hotel","k":"Hotel","p":[77.22348,28.60477],"km":15.3,"off":0.9,"s":2,"d":0.9,"b":"Taj"},{"c":"stay","n":"The Claridges","k":"Hotel","p":[77.21632,28.60065],"km":15.7,"off":0.4,"s":2,"d":0.7,"t":"+91 11 3955 5000","w":"https://www.claridges.com/index.asp","b":"Claridges Hotels Private Limited"},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.20486,28.59614],"km":16.6,"off":0.9,"s":2,"d":1.6},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.20446,28.59625],"km":16.6,"off":1.0,"s":2,"d":1.7,"b":"Hindustan Petroleum"},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.21177,28.59139],"km":16.7,"off":0.1,"s":2,"d":1.1,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.2121,28.58696],"km":17.2,"off":0.1,"s":2,"d":1.5,"h":"Mo-Su 06:00-23:00"},{"c":"fuel","n":"","k":"Petrol pump","p":[77.20287,28.5802],"km":18.2,"off":0.8,"s":2,"d":2.6},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.20289,28.58017],"km":18.2,"off":0.8,"s":2,"d":2.6},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.20897,28.57379],"km":18.7,"off":0.0,"s":3,"d":2.7,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.22194,28.56901],"km":19.1,"off":1.3,"s":2,"d":3.1},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.2237,28.56789],"km":19.1,"off":1.5,"s":2,"d":3.3,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.19492,28.56987],"km":19.4,"off":1.3,"s":3,"d":1.8},{"c":"fuel","n":"Panchshila Service Station","k":"Petrol pump","p":[77.22278,28.56144],"km":20.0,"off":1.5,"s":3,"d":2.9,"b":"Hindustan Petroleum"},{"c":"medical","n":"Maanmati Polyclinic","k":"Clinic","p":[77.20013,28.56037],"km":20.3,"off":0.7,"s":3,"d":0.9,"t":"+91-11-2619-1918;+91-78348-27779"},{"c":"medical","n":"Sukhmani Hospital","k":"Hospital","p":[77.2005,28.55972],"km":20.4,"off":0.6,"s":3,"d":0.9,"t":"011 2619 4000"},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.2064,28.55769],"km":20.5,"off":0.0,"s":3,"d":1.3},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.20689,28.55679],"km":20.6,"off":0.0,"s":3,"d":1.3,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.21187,28.5535],"km":20.8,"off":0.6,"s":3,"d":1.7},{"c":"atm","n":"Axis Bank","k":"Bank","p":[77.20193,28.55464],"km":21.8,"off":0.2,"s":3,"d":0.8},{"c":"food","n":"Dunkin'","k":"Fast food","p":[77.20206,28.55592],"km":21.9,"off":0.3,"s":3,"d":0.8},{"c":"food","n":"Costa","k":"Cafe","p":[77.20222,28.55652],"km":21.9,"off":0.4,"s":3,"d":0.8,"t":"01141706720"},{"c":"food","n":"McDonald's","k":"Fast food","p":[77.20223,28.55657],"km":21.9,"off":0.4,"s":3,"d":0.8},{"c":"food","n":"Domino's","k":"Fast food","p":[77.20223,28.55659],"km":21.9,"off":0.4,"s":3,"d":0.9},{"c":"stay","n":"Soul Stay Hostel","k":"Guest house","p":[77.1998,28.55828],"km":22.1,"off":0.5,"s":3,"d":0.8},{"c":"stay","n":"Townhouse 002 OYO Rooms","k":"Hotel","p":[77.20042,28.55943],"km":22.1,"off":0.6,"s":3,"d":0.9},{"c":"atm","n":"","k":"ATM","p":[77.19974,28.56035],"km":22.2,"off":0.7,"s":3,"d":0.9,"b":"Axis Bank"},{"c":"stay","n":"","k":"Hotel","p":[77.2001,28.55997],"km":22.2,"off":0.7,"s":3,"d":0.9},{"c":"atm","n":"","k":"ATM","p":[77.19929,28.56048],"km":22.3,"off":0.7,"s":3,"d":0.9,"h":"24/7","b":"HDFC Bank"},{"c":"atm","n":"Axis Bank","k":"Bank","p":[77.19622,28.559],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"Yes Bank","k":"Bank","p":[77.19615,28.55901],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"HDFC Bank","k":"Bank","p":[77.19574,28.55903],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"Bank of India","k":"Bank","p":[77.19636,28.559],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"IndusInd Bank","k":"Bank","p":[77.19595,28.55901],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"IDFC First Bank","k":"Bank","p":[77.19609,28.55901],"km":22.4,"off":0.5,"s":3,"d":0.6},{"c":"atm","n":"HDFC Bank","k":"ATM","p":[77.19574,28.559],"km":22.4,"off":0.5,"s":3,"d":0.6,"h":"24/7"},{"c":"atm","n":"State Bank of India","k":"ATM","p":[77.19648,28.55914],"km":22.4,"off":0.5,"s":3,"d":0.7,"h":"24/7"},{"c":"atm","n":"","k":"ATM","p":[77.19646,28.55914],"km":22.4,"off":0.5,"s":3,"d":0.7,"h":"24/7","b":"State Bank of India"},{"c":"atm","n":"","k":"ATM","p":[77.19652,28.56192],"km":22.4,"off":0.8,"s":3,"d":0.9,"b":"Axis Bank"},{"c":"food","n":"","k":"Restaurant","p":[77.19637,28.55945],"km":22.4,"off":0.5,"s":3,"d":0.7},{"c":"food","n":"Sukhchai","k":"Cafe","p":[77.1969,28.5592],"km":22.4,"off":0.5,"s":3,"d":0.7},{"c":"food","n":"Grover Cafe","k":"Fast food","p":[77.19688,28.55901],"km":22.4,"off":0.5,"s":3,"d":0.7},{"c":"medical","n":"R.B. Medical Center","k":"Clinic","p":[77.1968,28.5615],"km":22.4,"off":0.8,"s":3,"d":0.9},{"c":"medical","n":"Anand Clinic","k":"Clinic","p":[77.19703,28.56126],"km":22.4,"off":0.7,"s":3,"d":0.9,"b":"Dr. K. K. Dawar"},{"c":"medical","n":"Jan Aushadhi","k":"Pharmacy","p":[77.19738,28.5621],"km":22.4,"off":0.8,"s":3,"d":1.0,"b":"Pradhan Mantri Bharatiya Janaushadhi Par"},{"c":"stay","n":"","k":"Hotel","p":[77.19586,28.56053],"km":22.4,"off":0.6,"s":3,"d":0.8},{"c":"food","n":"Wow! Momo","k":"Fast food","p":[77.19447,28.55431],"km":22.5,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Chicago Pizza","k":"Fast food","p":[77.19454,28.55426],"km":22.5,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Naivedyam","k":"Restaurant","p":[77.19499,28.55498],"km":22.5,"off":0.0,"s":3,"d":0.2,"w":"https://www.naivedyamrestaurants.in/"},{"c":"food","n":"Coast Cafe","k":"Restaurant","p":[77.19512,28.55481],"km":22.5,"off":0.0,"s":3,"d":0.2},{"c":"food","n":"The Tea Room By Blossom Kochar","k":"Restaurant","p":[77.1948,28.55511],"km":22.5,"off":0.1,"s":3,"d":0.2,"w":"https://aromamagic.com/"},{"c":"food","n":"The Tea Room Cakery","k":"Cafe","p":[77.19511,28.55491],"km":22.5,"off":0.0,"s":3,"d":0.2,"w":"https://aromamagic.com/"},{"c":"food","n":"Mia Bella","k":"Restaurant","p":[77.19419,28.55354],"km":22.6,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Social","k":"Restaurant","p":[77.19437,28.55442],"km":22.6,"off":0.0,"s":3,"d":0.1,"w":"https://socialoffline.in/HauzKhasSocial/"},{"c":"food","n":"Mr K Korean Ramyun","k":"Fast food","p":[77.19447,28.55418],"km":22.6,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Burger Bar","k":"Fast food","p":[77.1945,28.55422],"km":22.6,"off":0.0,"s":3,"d":0.1},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.1882,28.54905],"km":22.6,"off":0.8,"s":3,"d":0.8},{"c":"stay","n":"Minimalist Poshtel & Suites","k":"Hotel","p":[77.1941,28.55249],"km":22.6,"off":0.1,"s":3,"d":0.1,"w":"https://www.minimalisthotels.com/minimalist-delhi/"},{"c":"stay","n":"Udaigiri","k":"Hostel","p":[77.18947,28.54765],"km":22.6,"off":0.8,"s":3,"d":0.8},{"c":"stay","n":"Girnar","k":"Hostel","p":[77.18885,28.54769],"km":22.6,"off":0.8,"s":3,"d":0.8},{"c":"stay","n":"Kumaon Hostel","k":"Hostel","p":[77.18552,28.54928],"km":22.6,"off":1.0,"s":3,"d":1.0},{"c":"food","n":"Lama Kitchen Himalayan Cook House","k":"Restaurant","p":[77.19423,28.55361],"km":22.7,"off":0.0,"s":3,"d":0.0,"t":"+911141008883","w":"https://lamakitchenhkv.wixsite.com/mysite/menu"},{"c":"food","n":"Welcome Point","k":"Fast food","p":[77.19433,28.55358],"km":22.7,"off":0.0,"s":3,"d":0.0,"t":"+917428990669"},{"c":"food","n":"Kunzum","k":"Cafe","p":[77.19435,28.55355],"km":22.7,"off":0.0,"s":3,"d":0.0,"w":"https://kunzum.com/"},{"c":"food","n":"Gangsta Pizzeria","k":"Fast food","p":[77.19458,28.55356],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Chicken Biryani Corner","k":"Fast food","p":[77.19456,28.55343],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Welcome Point","k":"Fast food","p":[77.19451,28.55347],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Charrdewari","k":"Restaurant","p":[77.19445,28.55354],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Yakuza Cafe","k":"Cafe","p":[77.1943,28.55362],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Fork You Steakhouse & Burger Bar","k":"Restaurant","p":[77.1944,28.55398],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"Maquina","k":"Restaurant","p":[77.19438,28.55393],"km":22.7,"off":0.0,"s":3,"d":0.0},{"c":"food","n":"","k":"Cafe","p":[77.19458,28.5543],"km":22.7,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Cafe Pink","k":"Cafe","p":[77.19415,28.55484],"km":22.7,"off":0.1,"s":3,"d":0.1},{"c":"food","n":"Conscious Coffee Cravings","k":"Restaurant","p":[77.19468,28.55381],"km":22.7,"off":0.0,"s":3,"d":0.1,"t":"+91 11 4996 8643"},{"c":"medical","n":"Dr. Sudha`s Ayurveda Kendra","k":"Hospital","p":[77.18888,28.561],"km":22.7,"off":0.9,"s":3,"d":1.0},{"c":"stay","n":"Workcoh Hostel","k":"Hotel","p":[77.1941,28.55472],"km":22.7,"off":0.1,"s":3,"d":0.1},{"c":"atm","n":"Axis Bank","k":"ATM","p":[77.19331,28.56199],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"Street Food Park","k":"Fast food","p":[77.19474,28.55451],"km":22.8,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Cafe Pink","k":"Cafe","p":[77.19442,28.55488],"km":22.8,"off":0.1,"s":3,"d":0.1},{"c":"food","n":"Shellbeacon Cafe","k":"Cafe","p":[77.19477,28.55453],"km":22.8,"off":0.0,"s":3,"d":0.1},{"c":"food","n":"Sethi's Grill","k":"Fast food","p":[77.19453,28.55513],"km":22.8,"off":0.1,"s":3,"d":0.2},{"c":"food","n":"Cafe Doma","k":"Cafe","p":[77.19479,28.56006],"km":22.8,"off":0.6,"s":3,"d":0.7,"h":"Mo-Su 12:00-22:30"},{"c":"food","n":"Hinoki - Slow Bar","k":"Cafe","p":[77.19481,28.56028],"km":22.8,"off":0.6,"s":3,"d":0.7,"h":"We-Mo 14:00-21:00"},{"c":"food","n":"Bhamsagar","k":"Restaurant","p":[77.19371,28.56073],"km":22.8,"off":0.7,"s":3,"d":0.8},{"c":"food","n":"Green Neko","k":"Cafe","p":[77.19381,28.56123],"km":22.8,"off":0.7,"s":3,"d":0.8,"h":"Mo-Su,PH 13:00-18:00+"},{"c":"food","n":"Kittea","k":"Fast food","p":[77.1937,28.56126],"km":22.8,"off":0.7,"s":3,"d":0.8,"h":"11:00-23:00"},{"c":"food","n":"Kidang","k":"Restaurant","p":[77.19275,28.56113],"km":22.8,"off":0.8,"s":3,"d":0.8,"h":"We-Mo 13:00-22:30"},{"c":"food","n":"Yalla Lucknawi Restaurant","k":"Restaurant","p":[77.19435,28.56085],"km":22.8,"off":0.7,"s":3,"d":0.8},{"c":"food","n":"Mohinga","k":"Restaurant","p":[77.19381,28.56132],"km":22.8,"off":0.7,"s":3,"d":0.9,"h":"11:00-23:00; We off","t":"+91-98115-76380;+91-79827-52510"},{"c":"food","n":"Cultured","k":"Cafe","p":[77.19397,28.56142],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"The Categorical Eat-Pham","k":"Restaurant","p":[77.19399,28.56149],"km":22.8,"off":0.8,"s":3,"d":0.9,"h":"Mo-Su,PH 00:30-22:30","t":"+91-11-4181-2089;+91-99581-25827"},{"c":"food","n":"Wake & Shake","k":"Fast food","p":[77.19345,28.56207],"km":22.8,"off":0.8,"s":3,"d":0.9,"t":"+91-96506-26815;+91-89715-27200"},{"c":"food","n":"Breigh","k":"Cafe","p":[77.1933,28.56139],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"The Chef","k":"Restaurant","p":[77.19296,28.56196],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"Chak-Shang","k":"Restaurant","p":[77.19318,28.5614],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"Dine Estee","k":"Restaurant","p":[77.19357,28.56131],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"Chak-Khum","k":"Restaurant","p":[77.1937,28.56135],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"food","n":"4B's Flavor House","k":"Fast food","p":[77.19382,28.56198],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"medical","n":"Kunal Medicos","k":"Pharmacy","p":[77.19397,28.56145],"km":22.8,"off":0.8,"s":3,"d":0.9,"h":"Mo-Su,PH 10:00+","t":"+91-93508-27420"},{"c":"medical","n":"Shri Shyam Medicos","k":"Pharmacy","p":[77.19328,28.56207],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"medical","n":"R R Chemist","k":"Pharmacy","p":[77.19475,28.5614],"km":22.8,"off":0.7,"s":3,"d":0.9},{"c":"medical","n":"City Med","k":"Clinic","p":[77.19298,28.56132],"km":22.8,"off":0.8,"s":3,"d":0.9},{"c":"medical","n":"Phoolwati Jain Poly Clinic","k":"Clinic","p":[77.1982,28.55049],"km":23.2,"off":0.4,"s":3,"d":0.5},{"c":"medical","n":"Dr. Rohatgi Clinic","k":"Clinic","p":[77.20044,28.55169],"km":23.4,"off":0.2,"s":3,"d":0.6},{"c":"medical","n":"Aayana Clinic","k":"Hospital","p":[77.20039,28.55089],"km":23.4,"off":0.3,"s":3,"d":0.7},{"c":"food","n":"Adyar Ananda Bhavan","k":"Restaurant","p":[77.20239,28.55725],"km":24.2,"off":0.4,"s":3,"d":0.9,"t":"+91 11 4608 2303","w":"https://aabsweets.com"},{"c":"stay","n":"Rainbow Residency","k":"Hotel","p":[77.20261,28.55676],"km":24.2,"off":0.4,"s":3,"d":0.9},{"c":"stay","n":"Haveli Hauz Khas","k":"Guest house","p":[77.20135,28.54763],"km":25.2,"off":0.2,"s":3,"d":1.0,"t":"+91-981155-1357","w":"https://www.havelibnb.com/"},{"c":"food","n":"Barista","k":"Cafe","p":[77.19672,28.54662],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Burger Singh","k":"Fast food","p":[77.19673,28.54644],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Smoothie factory","k":"Cafe","p":[77.19657,28.54645],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Napoli Pizza","k":"Restaurant","p":[77.19708,28.54645],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Honey n dough","k":"Cafe","p":[77.19707,28.54649],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Chaayos","k":"Cafe","p":[77.19678,28.54638],"km":25.5,"off":0.5,"s":3,"d":0.8},{"c":"food","n":"Mr. Sub","k":"Fast food","p":[77.19706,28.54642],"km":25.5,"off":0.5,"s":3,"d":0.9},{"c":"stay","n":"Hotel Shyama International","k":"Hotel","p":[77.19775,28.546],"km":25.5,"off":0.4,"s":3,"d":0.9},{"c":"food","n":"Kenangan Coffee","k":"Cafe","p":[77.19676,28.54629],"km":25.6,"off":0.5,"s":3,"d":0.9,"h":"08:00-02:00","b":"M/s Kenangan Coffee Private Limited"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.20155,28.54423],"km":25.6,"off":0.0,"s":3,"d":1.3},{"c":"medical","n":"Cygnus Orthocare Hospital","k":"Hospital","p":[77.19733,28.54608],"km":25.6,"off":0.4,"s":3,"d":0.9},{"c":"stay","n":"Himadri","k":"Hostel","p":[77.19712,28.54529],"km":25.6,"off":0.4,"s":3,"d":1.0},{"c":"fuel","n":"Qutub Service Station","k":"Petrol pump","p":[77.19641,28.53451],"km":26.8,"off":0.0,"s":4,"d":1.6,"b":"Indian Oil"},{"c":"medical","n":"National Institute of TB and Respiratory Diseases","k":"Hospital","p":[77.19004,28.52912],"km":27.7,"off":0.1,"s":4,"d":0.7,"t":"1.13E+42"},{"c":"food","n":"Chonas","k":"Cafe","p":[77.18952,28.52777],"km":27.8,"off":0.0,"s":4,"d":0.6},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.1899,28.52793],"km":27.8,"off":0.0,"s":4,"d":0.6},{"c":"food","n":"Qutab Restaurant","k":"Restaurant","p":[77.18817,28.5268],"km":28.0,"off":0.0,"s":4,"d":0.4},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.19127,28.52336],"km":28.1,"off":0.5,"s":4,"d":0.7},{"c":"sight","n":"","k":"Viewpoint","p":[77.19022,28.52065],"km":28.1,"off":0.6,"s":4,"d":0.7},{"c":"stay","n":"The Crescent","k":"Hotel","p":[77.19075,28.52466],"km":28.1,"off":0.3,"s":4,"d":0.6},{"c":"food","n":"Punjabi Dhaba","k":"Restaurant","p":[77.18712,28.52662],"km":28.2,"off":0.0,"s":4,"d":0.3},{"c":"food","n":"Cafe Coffee Day","k":"Cafe","p":[77.18752,28.52659],"km":28.2,"off":0.0,"s":4,"d":0.4},{"c":"sight","n":"Qutub Minar Complex","k":"Attraction","p":[77.18588,28.52478],"km":28.7,"off":0.1,"s":4,"d":0.1},{"c":"atm","n":"","k":"ATM","p":[77.18221,28.5225],"km":29.0,"off":0.0,"s":4,"d":0.3,"b":"Axis Bank"},{"c":"atm","n":"Canara Bank","k":"ATM","p":[77.18196,28.52219],"km":29.0,"off":0.0,"s":4,"d":0.4},{"c":"atm","n":"India Post Payments Bank","k":"ATM","p":[77.18218,28.52101],"km":29.0,"off":0.2,"s":4,"d":0.5,"h":"24/7"},{"c":"food","n":"Cafe Twist","k":"Restaurant","p":[77.18182,28.52223],"km":29.0,"off":0.0,"s":4,"d":0.4},{"c":"medical","n":"Aman Medical Centre","k":"Hospital","p":[77.18129,28.52165],"km":29.0,"off":0.1,"s":4,"d":0.5,"t":"011 2664 5113"},{"c":"atm","n":"Canara Bank","k":"Bank","p":[77.17886,28.52303],"km":29.3,"off":0.0,"s":4,"d":0.6},{"c":"atm","n":"Canara Bank","k":"ATM","p":[77.17885,28.523],"km":29.3,"off":0.0,"s":4,"d":0.6,"h":"24/7"},{"c":"medical","n":"Shri Banke Bihari Medical Store","k":"Pharmacy","p":[77.1797,28.51986],"km":29.3,"off":0.3,"s":4,"d":0.7},{"c":"medical","n":"Akshay Medicos","k":"Pharmacy","p":[77.17968,28.52012],"km":29.3,"off":0.3,"s":4,"d":0.7,"t":"+91-93102-82346;+91-82351-84405"},{"c":"medical","n":"Bhagwati Hospital","k":"Hospital","p":[77.17887,28.52416],"km":29.4,"off":0.1,"s":4,"d":0.5,"t":"011 2664 3304"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.15616,28.52627],"km":32.5,"off":0.2,"s":4,"d":2.8},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.15342,28.53783],"km":33.5,"off":1.0,"s":4,"d":3.4},{"c":"fuel","n":"","k":"Petrol pump","p":[77.14317,28.5352],"km":34.1,"off":0.1,"s":-1,"d":4.2},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.12172,28.54489],"km":36.8,"off":0.0,"s":-1,"d":6.4,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.1221,28.54509],"km":36.8,"off":0.0,"s":-1,"d":6.5},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.11656,28.54038],"km":37.5,"off":0.1,"s":-1,"d":5.7,"b":"Hindustan Petroleum"},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.11679,28.5408],"km":37.5,"off":0.1,"s":-1,"d":5.8,"b":"Hindustan Petroleum"},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.10702,28.53369],"km":38.8,"off":0.1,"s":-1,"d":4.6},{"c":"fuel","n":"","k":"Petrol pump","p":[77.10078,28.52623],"km":39.8,"off":0.1,"s":5,"d":3.6},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.10097,28.5249],"km":39.9,"off":0.0,"s":5,"d":3.5},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.09968,28.52294],"km":40.2,"off":0.0,"s":5,"d":3.3},{"c":"fuel","n":"Bharat Petroleum","k":"Petrol pump","p":[77.08199,28.52223],"km":41.1,"off":1.4,"s":5,"d":3.0},{"c":"fuel","n":"HP","k":"Petrol pump","p":[77.08227,28.52094],"km":41.2,"off":1.3,"s":5,"d":2.9,"b":"Hindustan Petroleum"},{"c":"stay","n":"Trident Hotel","k":"Hotel","p":[77.08943,28.50132],"km":43.0,"off":0.2,"s":5,"d":0.7,"b":"Trident"},{"c":"food","n":"","k":"Cafe","p":[77.09339,28.49643],"km":43.7,"off":0.1,"s":5,"d":0.5},{"c":"food","n":"","k":"Cafe","p":[77.09374,28.49724],"km":43.7,"off":0.2,"s":5,"d":0.6},{"c":"atm","n":"","k":"ATM","p":[77.09333,28.49411],"km":43.9,"off":0.1,"s":5,"d":0.5,"b":"ABN Amro Bank"},{"c":"atm","n":"ICICI Bank","k":"Bank","p":[77.0927,28.49422],"km":43.9,"off":0.0,"s":5,"d":0.5,"w":"https://www.icicibank.com"},{"c":"atm","n":"Deutsche Bank","k":"Bank","p":[77.09302,28.49495],"km":43.9,"off":0.0,"s":5,"d":0.5},{"c":"food","n":"shandhar momos","k":"Fast food","p":[77.09512,28.49362],"km":43.9,"off":0.3,"s":5,"d":0.7},{"c":"medical","n":"Shri Balaji Medical Store","k":"Pharmacy","p":[77.09535,28.49425],"km":43.9,"off":0.3,"s":5,"d":0.7,"t":"+124 6470708"},{"c":"medical","n":"Asha Multispeciality Clinic","k":"Clinic","p":[77.09551,28.49453],"km":43.9,"off":0.3,"s":5,"d":0.7},{"c":"medical","n":"RBS Hospital","k":"Hospital","p":[77.09738,28.4929],"km":43.9,"off":0.5,"s":5,"d":0.9},{"c":"atm","n":"Citibank","k":"ATM","p":[77.09302,28.49371],"km":44.0,"off":0.1,"s":5,"d":0.5},{"c":"atm","n":"Kotak Mahindra Bank","k":"ATM","p":[77.0929,28.4936],"km":44.0,"off":0.1,"s":5,"d":0.5},{"c":"atm","n":"Kotak Mahindra Bank","k":"ATM","p":[77.09217,28.49344],"km":44.0,"off":0.0,"s":5,"d":0.5},{"c":"food","n":"Mc Donalds","k":"Fast food","p":[77.09278,28.4939],"km":44.0,"off":0.0,"s":5,"d":0.5,"b":"McDonald's"},{"c":"food","n":"Starbucks","k":"Cafe","p":[77.09219,28.49347],"km":44.0,"off":0.0,"s":5,"d":0.5},{"c":"medical","n":"Darpan Skin & Mind Clinic","k":"Clinic","p":[77.0945,28.49294],"km":44.0,"off":0.2,"s":5,"d":0.7},{"c":"atm","n":"Standard Chartered","k":"Bank","p":[77.09211,28.49301],"km":44.1,"off":0.0,"s":5,"d":0.5},{"c":"atm","n":"","k":"ATM","p":[77.09378,28.4919],"km":44.1,"off":0.2,"s":5,"d":0.7,"h":"24/7","b":"Central Bank of India"},{"c":"medical","n":"Relief Physiotherapy Clinic","k":"Clinic","p":[77.09481,28.49163],"km":44.1,"off":0.3,"s":5,"d":0.8},{"c":"food","n":"Knite Ryder","k":"Restaurant","p":[77.09323,28.48798],"km":44.2,"off":0.5,"s":5,"d":1.0},{"c":"fuel","n":"Indian Oil","k":"Petrol pump","p":[77.09099,28.48924],"km":44.2,"off":0.3,"s":5,"d":0.7},{"c":"medical","n":"Kailash Nursing Home, Gurgaon","k":"Clinic","p":[77.09392,28.4904],"km":44.2,"off":0.3,"s":5,"d":0.8},{"c":"medical","n":"World Laparoscopy Hospital","k":"Hospital","p":[77.09168,28.49456],"km":44.6,"off":0.0,"s":5,"d":0.4},{"c":"food","n":"","k":"Cafe","p":[77.08291,28.49029],"km":45.5,"off":0.6,"s":5,"d":0.8,"h":"Mo-Su 08:00-22:00","t":"+919821261643","w":"https://"},{"c":"food","n":"Mukesh Dhaba","k":"Restaurant","p":[77.08592,28.49377],"km":45.6,"off":0.1,"s":5,"d":0.3},{"c":"atm","n":"Yes Bank","k":"Bank","p":[77.08583,28.49732],"km":45.8,"off":0.2,"s":5,"d":0.3},{"c":"food","n":"","k":"Restaurant","p":[77.08652,28.49763],"km":45.8,"off":0.2,"s":5,"d":0.3},{"c":"food","n":"P. F. Chang's","k":"Restaurant","p":[77.08833,28.49508],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Farzi Cafe","k":"Restaurant","p":[77.08839,28.4952],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Chili's","k":"Restaurant","p":[77.08844,28.49528],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Cafe Delhi Heights","k":"Restaurant","p":[77.08847,28.49534],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Made In Punjab","k":"Restaurant","p":[77.08843,28.49543],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Nando's","k":"Restaurant","p":[77.0885,28.49556],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"McDonald's","k":"Fast food","p":[77.08847,28.49549],"km":45.9,"off":0.0,"s":5,"d":0.0},{"c":"food","n":"Tim Hortons","k":"Cafe","p":[77.08793,28.49474],"km":45.9,"off":0.0,"s":5,"d":0.1},{"c":"food","n":"Laid Back Cafe","k":"Restaurant","p":[77.08859,28.49536],"km":45.9,"off":0.1,"s":5,"d":0.1},{"c":"food","n":"Cafe Mez","k":"Restaurant","p":[77.08874,28.49602],"km":45.9,"off":0.1,"s":5,"d":0.1},{"c":"food","n":"Tablespoon","k":"Restaurant","p":[77.08871,28.49596],"km":45.9,"off":0.1,"s":5,"d":0.1,"h":"Mo-Su 12:00-23:00","w":"https://tbsp.in/"},{"c":"food","n":"Blue Tokai Coffee Roasters","k":"Cafe","p":[77.08868,28.49592],"km":45.9,"off":0.1,"s":5,"d":0.1,"h":"Mo-Su 08:00-23:45"},{"c":"food","n":"Punjab Grill","k":"Restaurant","p":[77.08866,28.49586],"km":45.9,"off":0.1,"s":5,"d":0.1},{"c":"food","n":"Vietnom","k":"Restaurant","p":[77.0886,28.49576],"km":45.9,"off":0.1,"s":5,"d":0.1},{"c":"food","n":"Copper Chimney","k":"Restaurant","p":[77.08856,28.49567],"km":45.9,"off":0.1,"s":5,"d":0.1,"h":"Mo-Fr 12:00-16:00; Mo-Fi 18:30-23:00; Sa-Su 12:00-23:00"},{"c":"food","n":"Cafeteria & Co","k":"Restaurant","p":[77.08853,28.49562],"km":45.9,"off":0.1,"s":5,"d":0.1},{"c":"food","n":"Starbucks","k":"Cafe","p":[77.08891,28.49564],"km":45.9,"off":0.1,"s":5,"d":0.1}],"place_totals":{"0:atm":28,"0:food":62,"0:fuel":3,"0:medical":11,"0:stay":2,"1:atm":3,"1:food":8,"1:fuel":15,"1:medical":5,"1:sight":4,"1:stay":3,"2:atm":9,"2:food":31,"2:fuel":11,"2:medical":6,"2:repair":1,"2:stay":3,"3:atm":14,"3:food":93,"3:fuel":8,"3:medical":14,"3:stay":13,"4:atm":5,"4:food":5,"4:fuel":5,"4:medical":5,"4:sight":2,"4:stay":1,"5:atm":9,"5:food":26,"5:fuel":6,"5:medical":7,"5:stay":1}}</script>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+(() => {
+window.__errors = [];
+addEventListener('error', e => window.__errors.push(e.message));
+const T = JSON.parse(document.getElementById('trip').textContent);
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const RAD = Math.PI / 180;
+const ACC = {...(T.meta.theme && T.meta.theme.accent ? {theme: T.meta.theme.accent} : {}), mono: '#ffffff', gold: '#ffc000', green: '#76b900'};
+const isMobile = () => innerWidth < 860;
+
+const line = [];
+for (let i = 0, x = 0, y = 0; i < T.line.length; i += 2) { x += T.line[i]; y += T.line[i + 1]; line.push([x / 1e5, y / 1e5]); }
+const hav = (a, b) => {
+  const p = (b[1] - a[1]) * RAD, l = (b[0] - a[0]) * RAD;
+  const h = Math.sin(p / 2) ** 2 + Math.cos(a[1] * RAD) * Math.cos(b[1] * RAD) * Math.sin(l / 2) ** 2;
+  return 12742.0176 * Math.asin(Math.sqrt(h));
+};
+const cum = [0];
+for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + hav(line[i - 1], line[i]));
+const TOTAL = T.total_km, K = cum[cum.length - 1] / TOTAL;
+const idxAt = d => { let lo = 0, hi = cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; } return lo; };
+const posAt = km => {
+  const d = clamp(km, 0, TOTAL) * K, i = idxAt(d), s = cum[i + 1] - cum[i], t = s ? (d - cum[i]) / s : 0;
+  return [line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t];
+};
+const altAt = km => {
+  const f = clamp(km / T.profile_step_km, 0, T.profile.length - 1.001), i = Math.floor(f);
+  return T.profile[i] + (T.profile[i + 1] - T.profile[i]) * (f - i);
+};
+const bearing = (a, b) => {
+  const y = Math.sin((b[0] - a[0]) * RAD) * Math.cos(b[1] * RAD);
+  const x = Math.cos(a[1] * RAD) * Math.sin(b[1] * RAD) - Math.sin(a[1] * RAD) * Math.cos(b[1] * RAD) * Math.cos((b[0] - a[0]) * RAD);
+  return (Math.atan2(y, x) / RAD + 360) % 360;
+};
+const headingAt = (km, look = 8) => bearing(posAt(Math.max(0, km - look * .3)), posAt(Math.min(TOTAL, km + look)));
+const slice = (a, b) => {
+  const out = [posAt(a)];
+  for (let i = idxAt(a * K) + 1; i < cum.length && cum[i] < b * K; i++) out.push(line[i]);
+  out.push(posAt(b));
+  return out;
+};
+
+const S = T.stops.map((s, i) => ({...s, i}));
+const N = S.length;
+const days = T.days.map(d => {
+  const ss = S.filter(s => s.day === d.n), prev = S.filter(s => s.day === d.n - 1).pop();
+  const startKm = prev ? prev.km : 0, night = ss[ss.length - 1];
+  return {...d, stops: ss, startKm, endKm: night.km, km: night.km - startKm, night};
+});
+const paceOf = s => days.find(d => d.n === s.day).pace_kmh;
+const nights = new Set([0, ...days.map(d => d.night.i)]);
+const P = (T.places || []).map((p, i) => ({...p, i}));
+const CATS = ['fuel', 'food', 'stay', 'atm', 'medical', 'repair', 'sight'];
+const PCAT = ['Fuel', 'Food', 'Stay', 'ATM', 'Medical', 'Repair', 'Sight'];
+const FAC = {fuel: ['pump', 'pumps'], food: ['place to eat', 'places to eat'], stay: ['place to stay', 'places to stay']};
+const at = (i, c) => P.filter(p => p.s === i && p.c === c).sort((a, b) => a.d - b.d);
+const total = (i, c) => (T.place_totals || {})[`${i}:${c}`] || 0;
+const stopHas = (s, c) => s.has.includes(c) || total(s.i, c) > 0;
+const pname = p => p.n || p.k;
+const pumps = [
+  ...P.filter(p => p.c === 'fuel').map(p => ({km: p.km, name: p.s >= 0 ? S[p.s].name : p.a || `km ${Math.round(p.km)}`, p})),
+  ...S.filter(s => s.has.includes('fuel') && !P.some(p => p.c === 'fuel' && Math.abs(p.km - s.km) < 5)).map(s => ({km: s.km, name: s.name, s}))
+].sort((a, b) => a.km - b.km);
+const nextPump = (km, skip = 3) => { const q = pumps.find(f => f.km > km + skip); return q ? q.km - km : null; };
+const fuelAt = i => total(i, 'fuel') > 0 || S[i].has.includes('fuel');
+const nextFuel = i => nextPump(S[i].km, fuelAt(i) ? 3 : 0);
+let gap = {km: 0};
+for (let k = 1; k < pumps.length; k++) if (pumps[k].km - pumps[k - 1].km > gap.km) gap = {km: pumps[k].km - pumps[k - 1].km, a: pumps[k - 1], b: pumps[k]};
+const HIGH = Math.round(Math.max(...T.profile) / 10) * 10;
+const dur = (km, pace) => {
+  const m = km / pace * 60;
+  if (m < 53) return `about ${Math.max(5, Math.round(m / 5) * 5)} min`;
+  const q = Math.round(m / 15) * 15, h = Math.floor(q / 60), r = q % 60;
+  return r ? `about ${h} h ${r} min` : `about ${h} h`;
+};
+
+const TYPE = {
+  start: {label: 'Start', icon: 'M8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'},
+  finish: {label: 'Finish', icon: 'M3.5 14.5v-12H12l-2 3 2 3H3.5'},
+  fuel: {label: 'Fuel stop', icon: 'M8 1.8c2.7 3 4.2 5.2 4.2 7.4a4.2 4.2 0 0 1-8.4 0C3.8 7 5.3 4.8 8 1.8z'},
+  food: {label: 'Food stop', icon: 'M4.5 1.5v13M2.5 1.5v3.2a2 2 0 0 0 4 0V1.5M11.8 14.5V1.5c-1.6.9-2.4 2.7-2.4 5v1.8h2.4'},
+  stay: {label: 'Night halt', icon: 'M1.5 13.5 8 2.5l6.5 11h-13zM8 8.5v5'},
+  view: {label: 'Viewpoint', icon: 'M1 8s2.6-4.6 7-4.6S15 8 15 8s-2.6 4.6-7 4.6S1 8 1 8zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'},
+  pass: {label: 'High pass', icon: 'M1 13.5 6 4.2l3 5.2 2-3 4 7.1H1z'}
+};
+const ico = t => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="${TYPE[t].icon}"/></svg>`;
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['fuel', 'Fuel', s => stopHas(s, 'fuel')],
+  ['food', 'Food', s => stopHas(s, 'food')],
+  ['stay', 'Stay', s => stopHas(s, 'stay')],
+  ['view', 'Views', s => s.type === 'view'],
+  ['pass', 'Passes', s => s.type === 'pass']
+];
+const HERE = [['fuel', 'Fuel'], ['food', 'Food'], ['stay', 'Stay'], ['mechanic', 'Mechanic'], ['atm', 'ATM'], ['medical', 'Medical'], ['network', 'Network']];
+const FLAB = {fuel: ['Fuel stop', 'places with fuel'], food: ['Food stop', 'places to eat'], stay: ['Stay', 'places to stay'], view: ['Viewpoint', 'viewpoints'], pass: ['High pass', 'high passes']};
+const NEAR = [['fuel', 'Fuel'], ['food', 'Food'], ['stay', 'Stay'], ['atm', 'ATM'], ['medical', 'Medical'], ['repair', 'Repair'], ['sight', 'Sights']];
+const thumb = (s, w) => s.img && s.img[0] ? s.img[0].u.replace('/960px-', `/${w}px-`) : '';
+
+let active = null, place = null, pin = null, facList = [], filter = 'all', accent = ACC[Q.get('accent')] ? Q.get('accent') : Object.keys(ACC)[0], play = null, shot = 0;
+function applyAccent() {
+  const c = ACC[accent], n = parseInt(c.slice(1), 16), lum = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255;
+  document.body.style.setProperty('--accent', c);
+  document.body.style.setProperty('--on-accent', lum > .55 ? '#000' : '#fff');
+}
+applyAccent();
+const verb = T.meta.verb || 'driving', multi = days.length > 1;
+const hrs = d => { const h = d.km / d.pace_kmh; return h < 1.25 ? `${Math.max(5, Math.round(h * 12) * 5)} min` : `${Math.round(h * 2) / 2} h`; };
+const major = N <= 9 ? new Set(S.map(q => q.i)) : nights;
+
+$('#i-eyebrow').textContent = [T.meta.eyebrow, T.meta.season].filter(Boolean).join(' · ');
+$('#i-title').textContent = T.meta.title;
+const notices = [].concat(T.meta.notice || []);
+$('#i-note').textContent = notices[0] || '';
+$('#i-sum').textContent = (T.meta.summary || '').replace(/\{(\w+)\}/g, (m, k) => ({km: fmt(TOTAL), gap: fmt(gap.km), stops: N, days: days.length, high: fmt(HIGH), pumps: pumps.length}[k] ?? m));
+
+$('#rail').innerHTML = `
+  <button class="rail-x" id="rail-x">×</button>
+  <div class="rail-head"><div class="cap">${esc(T.meta.eyebrow)}</div><h1>${esc(T.meta.title)}</h1></div>
+  <div class="stats">${[
+    [Math.round(TOTAL), 'KM', 'Total distance'],
+    multi ? [days.length, 'DAYS', `${verb} days`] : (h => h < 5 ? [Math.round(h * 12) * 5, 'MIN', `${verb} time`] : [Math.round(h), 'H', `${verb} time`])(days[0].km / days[0].pace_kmh),
+    HIGH >= 1500 ? [HIGH, 'M', 'Highest point'] : [N, 'STOPS', 'Stops on the way'],
+    gap.km >= 60 ? [Math.round(gap.km), 'KM', 'Longest fuel gap'] : [pumps.length, 'PUMPS', 'Fuel points mapped']
+  ].map(([n, u, l]) => `<div class="stat"><b><span class="num" data-n="${n}">${fmt(n)}</span><small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
+  ${notices.length ? `<div class="notice"><b>Before you go</b>${notices.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
+  <div class="days"><div class="fbar" id="fbar"><span></span><button id="f-all">Show all</button></div><div id="fac"></div>${days.map(d => `
+    <div class="day-h" data-d="${d.n}">
+      <div class="t"><b>Day ${String(d.n).padStart(2, '0')}</b><span>${esc(d.from)} — ${esc(d.to)}</span></div>
+      <div class="s">${fmt(d.km)} km · ${hrs(d)} ${verb}${multi ? ` · night at ${fmt(d.night.alt)} m` : ''}</div>
+    </div>
+    <div class="day-n" data-d="${d.n}">${esc(d.note)}</div>
+    ${d.stops.map(s => `
+      <button class="row" data-i="${s.i}"><span class="th">${thumb(s, 250) ? `<img src="${esc(thumb(s, 250))}" alt="" loading="lazy">` : ''}<i>${String(s.i + 1).padStart(2, '0')}</i></span><span class="tx"><span class="nm">${esc(s.name)}</span><span class="mt">${ico(s.type)}${TYPE[s.type].label} · km ${fmt(s.km)}</span></span><span class="al">${fmt(s.alt)} m</span></button>`).join('')}`).join('')}
+  </div>
+  <div class="rail-foot">
+    <a id="gm-all" target="_blank" rel="noopener">Open full route in Google Maps ↗</a><br>
+    Built ${esc(T.meta.checked || '')} from AI research and open map data. Stops and tips are suggestions. Confirm road status, fuel and bookings before you travel.<br>
+    Imagery © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, AWS · Roads and places © OpenStreetMap contributors
+  </div>`;
+const rows = [...document.querySelectorAll('.row')];
+const mids = S.slice(1, -1), wp = (mids.length <= 9 ? mids : days.slice(0, -1).map(d => d.night).slice(0, 9)).map(q => `${q.pos[1]},${q.pos[0]}`).join('|');
+$('#gm-all').href = `https://www.google.com/maps/dir/?api=1&origin=${S[0].pos[1]},${S[0].pos[0]}&destination=${S[N - 1].pos[1]},${S[N - 1].pos[0]}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=driving`;
+
+$('#bar').innerHTML = `
+  <div class="top">
+    <div class="brand"><div class="cap">${esc(T.meta.eyebrow)}</div><b>${esc(T.meta.title)}</b></div>
+    <div class="tools">
+      <div class="sws">${Object.keys(ACC).map(k => `<button class="sw${k === accent ? ' on' : ''}" data-a="${k}" title="${k} accent" style="background:${ACC[k]}"></button>`).join('')}</div>
+      <button class="btn sm only-m" id="b-list">Stops</button>
+      <button class="btn sm no-m" id="b-over">Overview</button>
+      <div class="spd" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+      <button class="btn sm" id="b-play">Play trip</button>
+    </div>
+  </div>
+  <div class="chips">${FILTERS.map(([k, l, f]) => [k, l, k === 'fuel' ? pumps.length : FAC[k] ? P.filter(q => q.c === k).length : S.filter(f).length]).filter(q => q[2]).map(([k, l, n]) => `<button class="chip${k === 'all' ? ' on' : ''}" data-f="${k}">${l}<i>${n}</i></button>`).join('')}</div>`;
+if (!isMobile()) { const b = $('#bar'); b.append(b.querySelector('.top')); b.querySelector('.top').style.display = 'contents'; }
+
+const lngs = line.map(p => p[0]), lats = line.map(p => p[1]);
+const MID = [(Math.min(...lngs) + Math.max(...lngs)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
+const BOX = [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], DIAG = hav(BOX[0], BOX[1]), ENDS = hav(line[0], line[line.length - 1]);
+const AXIS = ENDS > DIAG * .3 ? bearing(line[0], line[line.length - 1]) : hav(BOX[0], [BOX[1][0], BOX[0][1]]) > hav(BOX[0], [BOX[0][0], BOX[1][1]]) ? 90 : 0;
+const SPAN = Math.max(ENDS, DIAG * .75, 1);
+const MEAN = T.profile.reduce((a, b) => a + b, 0) / T.profile.length;
+let ovz = 6.5;
+
+const EXAG = 1.5;
+const NAME = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']];
+const HALO = {'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3};
+const SKIP = ['!', ['in', ['coalesce', ['get', 'name:en'], ['get', 'name'], ''], ['literal', T.stops.map(s => s.name).concat('New Delhi')]]];
+const PEAK = ['all', ['has', 'name'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 10.5, 2, 12, 9]]];
+const poiColor = () => ['case', ['==', ['get', 'c'], 0], ACC[accent], '#ffffff'];
+
+const HOSTS = {sat: ['https://server.arcgisonline.com', 'https://services.arcgisonline.com'], dem: ['https://s3.amazonaws.com/elevation-tiles-prod', 'https://elevation-tiles-prod.s3.amazonaws.com']};
+const PATHS = {sat: t => `/ArcGIS/rest/services/World_Imagery/MapServer/tile/${t[0]}/${t[2]}/${t[1]}`, dem: t => `/terrarium/${t[0]}/${t[1]}/${t[2]}.png`};
+const store = new Map(), lanes = {sat: {hi: [], lo: [], n: [0, 0], low: 0}, dem: {hi: [], lo: [], n: [0, 0], low: 0}};
+const take = (q, low) => { while (q.length) { const j = q.shift(); if (!j.dead && !j.started && (!low || j.low)) return j; } };
+function pump() {
+  for (const kind in lanes) {
+    const L = lanes[kind];
+    for (;;) {
+      const h = L.n[0] <= L.n[1] ? 0 : 1;
+      if (L.n[h] >= 6) break;
+      let low = false, job = take(L.hi);
+      if (!job && L.low < 8) { job = take(L.lo, true); low = true; }
+      if (!job) break;
+      job.started = true;
+      L.n[h]++;
+      if (low) L.low++;
+      fetch(HOSTS[kind][h] + PATHS[kind](job.t)).then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))).then(blob => { job.done = true; job.ok(blob); }, job.no).finally(() => { L.n[h]--; if (low) L.low--; pump(); });
+    }
+  }
+}
+function grab(kind, z, x, y, low, batch) {
+  const key = `${kind}/${z}/${x}/${y}`, L = lanes[kind];
+  let job = store.get(key);
+  if (!job) {
+    job = {key, t: [z, x, y], low, n: 0};
+    job.p = new Promise((ok, no) => { job.ok = ok; job.no = no; });
+    job.p.catch(() => store.delete(key));
+    store.set(key, job);
+    if (store.size > 3200) store.delete(store.keys().next().value);
+    (low ? batch || L.lo : L.hi).push(job);
+    if (!batch) pump();
+  } else if (!low && job.low && !job.started) {
+    job.low = false;
+    L.hi.push(job);
+    pump();
+  }
+  return job;
+}
+Object.keys(HOSTS).forEach(kind => maplibregl.addProtocol(kind, (req, ac) => new Promise((res, rej) => {
+  const [z, x, y] = req.url.split('/').slice(-3).map(Number), job = grab(kind, z, x, y, false);
+  job.n++;
+  ac.signal.addEventListener('abort', () => {
+    if (!--job.n && !job.started && !job.warm) { job.dead = true; store.delete(job.key); }
+    const e = new Error('aborted');
+    e.name = 'AbortError';
+    rej(e);
+  });
+  job.p.then(blob => blob.arrayBuffer()).then(data => res({data}), rej);
+})));
+const tileOf = (c, z) => [Math.floor((c[0] + 180) / 360 * 2 ** z), Math.floor((1 - Math.asinh(Math.tan(c[1] * RAD)) / Math.PI) / 2 * 2 ** z)];
+function warm(c, zoom, hi, from = 0, r = 2) {
+  const z0 = Math.min(17, Math.floor(zoom) + 1), batch = {sat: [], dem: []};
+  for (let k = from; k < 4; k++) {
+    const z = z0 - k, max = 2 ** z;
+    if (z < 3) break;
+    const [cx, cy] = tileOf(c, z);
+    for (let x = cx - r; x <= cx + r; x++) for (let y = Math.max(0, cy - r); y <= Math.min(max - 1, cy + r); y++) {
+      const xx = (x + max) % max;
+      grab('sat', z, xx, y, !hi, batch.sat).warm = true;
+      if (z <= 12) grab('dem', z, xx, y, !hi, batch.dem).warm = true;
+    }
+  }
+  lanes.sat.lo.unshift(...batch.sat);
+  lanes.dem.lo.unshift(...batch.dem);
+  pump();
+}
+const sharp = c => {
+  const z = Math.min(17, Math.floor(c.zoom) + 1), [x, y] = tileOf(c.center, z), job = store.get(`sat/${z}/${x}/${y}`);
+  return !!(job && job.done);
+};
+window.__tiles = () => ({stored: store.size, hi: lanes.sat.hi.length + lanes.dem.hi.length, lo: lanes.sat.lo.length + lanes.dem.lo.length, live: lanes.sat.n[0] + lanes.sat.n[1] + lanes.dem.n[0] + lanes.dem.n[1], next: active != null && S[active + 1] ? sharp(stopCam(active + 1)) : null});
+
+const map = new maplibregl.Map({
+  container: 'map',
+  attributionControl: false,
+  centerClampedToGround: false,
+  keyboard: false,
+  doubleClickZoom: false,
+  boxZoom: false,
+  maxPitch: 80,
+  maxZoom: 16,
+  center: [MID[0] - 16, MID[1] - 12],
+  zoom: isMobile() ? 1.1 : 2.1,
+  style: {
+    version: 8,
+    projection: {type: 'globe'},
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sky: {'sky-color': '#03050a', 'horizon-color': '#121a26', 'fog-color': '#05070b', 'sky-horizon-blend': .7, 'horizon-fog-blend': .8, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, .7, 8, 0]},
+    sources: {
+      sat: {type: 'raster', tiles: ['sat://t/{z}/{x}/{y}'], tileSize: 256, maxzoom: 17},
+      dem: {type: 'raster-dem', tiles: ['dem://t/{z}/{x}/{y}'], tileSize: 256, maxzoom: 12, encoding: 'terrarium'},
+      shade: {type: 'raster-dem', tiles: ['dem://t/{z}/{x}/{y}'], tileSize: 256, maxzoom: 12, encoding: 'terrarium'},
+      omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}
+    },
+    layers: [
+      {id: 'bg', type: 'background', paint: {'background-color': '#000'}},
+      {id: 'sat', type: 'raster', source: 'sat', paint: {'raster-brightness-max': ['interpolate', ['linear'], ['zoom'], 2, .52, 6, .66, 11, .86], 'raster-saturation': ['interpolate', ['linear'], ['zoom'], 2, -.4, 6, -.22, 11, 0], 'raster-contrast': ['interpolate', ['linear'], ['zoom'], 6, .22, 11, .12], 'raster-fade-duration': 250}},
+      {id: 'shade', type: 'hillshade', source: 'shade', minzoom: 5, paint: {'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, .42, 11, .28], 'hillshade-shadow-color': '#000', 'hillshade-highlight-color': 'rgba(255,255,255,.06)', 'hillshade-accent-color': '#000'}},
+      {id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 10.5, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'class'], ['literal', ['secondary', 'tertiary', 'minor', 'service', 'track']]]], paint: {'line-color': 'rgba(255,255,255,.26)', 'line-width': ['interpolate', ['linear'], ['zoom'], 10.5, .4, 14, 1.5]}},
+      {id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 7.5, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]]], paint: {'line-color': 'rgba(255,255,255,.36)', 'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, .4, 14, 2.2]}},
+      {id: 'river-name', type: 'symbol', source: 'omt', 'source-layer': 'waterway', minzoom: 10.5, filter: ['==', ['get', 'class'], 'river'], layout: {'symbol-placement': 'line', 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 11, 'text-letter-spacing': .12, 'symbol-spacing': 380}, paint: {'text-color': 'rgba(165,205,240,.95)', ...HALO}},
+      {id: 'water-name', type: 'symbol', source: 'omt', 'source-layer': 'water_name', minzoom: 8, layout: {'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 11, 'text-letter-spacing': .1, 'text-max-width': 7}, paint: {'text-color': 'rgba(165,205,240,.95)', ...HALO}},
+      {id: 'road-name', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 11.2, layout: {'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name'], ['get', 'ref']], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-letter-spacing': .08, 'symbol-spacing': 460}, paint: {'text-color': 'rgba(255,255,255,.7)', ...HALO}},
+      {id: 'peak-dot', type: 'circle', source: 'omt', 'source-layer': 'mountain_peak', minzoom: 9.5, filter: PEAK, paint: {'circle-radius': 2.2, 'circle-color': '#fff', 'circle-stroke-color': '#000', 'circle-stroke-width': 1}},
+      {id: 'peak-name', type: 'symbol', source: 'omt', 'source-layer': 'mountain_peak', minzoom: 9.5, filter: PEAK, layout: {'text-field': ['case', ['has', 'ele'], ['concat', NAME, '\n', ['to-string', ['get', 'ele']], ' m'], NAME], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-anchor': 'top', 'text-offset': [0, .5], 'text-max-width': 8}, paint: {'text-color': 'rgba(255,255,255,.82)', ...HALO}},
+      {id: 'village', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 9.6, filter: ['all', ['==', ['get', 'class'], 'village'], SKIP], layout: {'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-letter-spacing': .06, 'text-padding': 6}, paint: {'text-color': 'rgba(240,240,250,.82)', ...HALO}},
+      {id: 'hamlet', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 11.8, filter: ['all', ['in', ['get', 'class'], ['literal', ['hamlet', 'suburb', 'neighbourhood', 'isolated_dwelling', 'quarter']]], SKIP], layout: {'text-field': NAME, 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-padding': 6}, paint: {'text-color': 'rgba(240,240,250,.72)', ...HALO}},
+      {id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 5.2,
+        filter: ['all', ['in', ['get', 'class'], ['literal', ['city', 'town']]], ['<=', ['coalesce', ['get', 'rank'], 20], ['step', ['zoom'], 5, 7, 8, 9, 14]], SKIP],
+        layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': 10.5, 'text-transform': 'uppercase', 'text-letter-spacing': .14, 'text-padding': 14},
+        paint: {'text-color': 'rgba(240,240,250,.6)', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.3}}
+    ],
+    terrain: {source: 'dem', exaggeration: EXAG}
+  }
+});
+window.__map = map;
+if (!isMobile()) map.setPadding({left: Math.round(innerWidth * .3), right: 0, top: 0, bottom: 0});
+
+let anim = 0;
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// MapLibre's flyTo ends underground when the target's terrain tile has not loaded yet.
+function fly(to, ms, done) {
+  cancelAnimationFrame(anim);
+  anim = 0;
+  map.stop();
+  map.setCenterClampedToGround(false);
+  const c = map.getCenter(), p0 = map.getPadding(), p1 = {left: 0, right: 0, top: 0, bottom: 0, ...to.padding};
+  const f = {lng: c.lng, lat: c.lat, zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), elev: map.getCenterElevation()};
+  const dB = ((to.bearing - f.bearing + 540) % 360) - 180, dZ = to.zoom - f.zoom;
+  const screens = hav([f.lng, f.lat], to.center) * 1000 / (78271.517 * Math.cos(to.center[1] * RAD) / 2 ** Math.min(f.zoom, to.zoom)) / Math.max(innerWidth, innerHeight);
+  const dip = clamp(Math.log2(1 + screens) * .85 - Math.abs(dZ) * .5, 0, 5.5);
+  const apply = t => {
+    const e = easeIO(t), ec = dZ > 1 ? easeIO(Math.min(1, t * 1.55)) : dZ < -1 ? easeIO(Math.max(0, (t - .35) / .65)) : e;
+    map.jumpTo({
+      center: [f.lng + (to.center[0] - f.lng) * ec, f.lat + (to.center[1] - f.lat) * ec],
+      zoom: f.zoom + dZ * e - dip * Math.sin(Math.PI * e),
+      bearing: f.bearing + dB * e,
+      pitch: f.pitch + (to.pitch - f.pitch) * e,
+      elevation: f.elev + ((to.elevation || 0) - f.elev) * e,
+      padding: {left: p0.left + (p1.left - p0.left) * e, right: p0.right + (p1.right - p0.right) * e, top: p0.top + (p1.top - p0.top) * e, bottom: p0.bottom + (p1.bottom - p0.bottom) * e}
+    });
+  };
+  window.__landed = false;
+  if (ms <= 0) { apply(1); window.__landed = true; done && done(); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const t = clamp((now - t0) / ms, 0, 1);
+    apply(t);
+    if (t < 1) anim = requestAnimationFrame(step); else { anim = 0; window.__landed = true; done && done(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+function userTakes() {
+  cancelAnimationFrame(anim);
+  anim = 0;
+  stopPlay();
+  const e = map.queryTerrainElevation(map.getCenter());
+  if (e != null && Math.abs(e - map.getCenterElevation()) < 600) map.setCenterClampedToGround(true);
+}
+function orbit() {
+  if (Q.has('still')) return;
+  const elevation = map.getCenterElevation(), t0 = performance.now();
+  let last = t0;
+  const spin = now => {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    map.jumpTo({bearing: map.getBearing() + 2.4 * dt, elevation});
+    anim = now - t0 < 150000 ? requestAnimationFrame(spin) : 0;
+  };
+  anim = requestAnimationFrame(spin);
+}
+function sway() {
+  if (Q.has('still')) return;
+  const f = frame(), t0 = performance.now();
+  const go = now => {
+    const t = (now - t0) / 1000;
+    map.jumpTo({bearing: f.bearing + 3.2 * Math.sin(t / 5.5), pitch: f.pitch + 1.8 * Math.sin(t / 8), elevation: f.elevation});
+    anim = t < 150 ? requestAnimationFrame(go) : 0;
+  };
+  anim = requestAnimationFrame(go);
+}
+
+const pads = card => isMobile()
+  ? {left: 0, right: 0, top: 120, bottom: $('#strip').offsetHeight + (card ? Math.round(innerHeight * .34) : 0)}
+  : {left: $('#rail').offsetWidth, right: card ? 392 : 0, top: 64, bottom: $('#strip').offsetHeight};
+const frame = () => {
+  const p = pads(false), w = innerWidth - p.left - p.right, h = innerHeight - p.top - p.bottom, wide = w > h * 1.1;
+  const zoom = Math.log2(78271.517 * Math.cos(MID[1] * RAD) * (wide ? w : h) * .8 / (SPAN * 1000));
+  document.body.classList.toggle('wide', wide);
+  ovz = zoom;
+  const turn = b => Math.abs(((b + 540) % 360) - 180), side = turn(AXIS - 82) <= turn(AXIS + 98) ? AXIS - 82 : AXIS + 98, up = turn(AXIS) <= 90 ? AXIS : AXIS + 180;
+  return {center: MID, zoom, bearing: ((wide ? side : up) + 540) % 360 - 180, pitch: wide ? 46 : 24, elevation: MEAN * EXAG, padding: p};
+};
+
+const W = (a, b, c) => ['interpolate', ['linear'], ['zoom'], 4, a, 9, b, 14, c];
+const smooth = t => t * t * (3 - 2 * t);
+const hillAt = a => clamp((a - 500) / 1500, 0, 1);
+const V0 = T.profile.reduce((a, alt) => a + T.profile_step_km / (1 - .59 * hillAt(alt)), 0) / (clamp(22 + TOTAL / 13, 28, 96) * .85);
+
+let marks = [], rider = null, hoverMk = null, progKm = TOTAL, drawn = 0, seq = 0, speed = +Q.get('speed') || 1, lastRead = [0, 0, 0];
+
+function grad() {
+  const c = ACC[accent], e = .001, d = clamp(drawn, 0, 1), a = Math.min(clamp(progKm / TOTAL, 0, 1), d), seg = [];
+  if (a > e) seg.push([a, c]);
+  if (d - a > e) seg.push([d, 'rgba(255,255,255,.7)']);
+  if (1 - d > e) seg.push([1, 'rgba(255,255,255,0)']);
+  if (!seg.length) seg.push([1, c]);
+  const out = ['interpolate', ['linear'], ['line-progress']];
+  let t = 0;
+  seg.forEach(([end, col], k) => {
+    out.push(t, col);
+    if (k === seg.length - 1) out.push(1, col); else out.push(end - e, col);
+    t = end;
+  });
+  return out;
+}
+function setProgress(km) {
+  progKm = km;
+  if (map.getLayer('route-line')) map.setPaintProperty('route-line', 'line-gradient', grad());
+  strip.progress(km);
+}
+function reveal(d) {
+  drawn = d;
+  if (map.getLayer('route-line')) map.setPaintProperty('route-line', 'line-gradient', grad());
+  marks.forEach((m, k) => m.el.classList.toggle('in', d > 0 && S[k].km / TOTAL <= d));
+  strip.reveal(d * TOTAL);
+}
+function halo(on) {
+  if (!map.getLayer('route-glow')) return;
+  map.setPaintProperty('route-case', 'line-opacity', on ? .6 : 0);
+  map.setPaintProperty('route-glow', 'line-opacity', on ? .3 : 0);
+}
+function drawRoute(ms, delay) {
+  cancelAnimationFrame(seq);
+  reveal(0);
+  halo(false);
+  const t0 = performance.now() + delay;
+  const go = now => {
+    const t = clamp((now - t0) / ms, 0, 1);
+    reveal(smooth(t));
+    if (t < 1) seq = requestAnimationFrame(go); else { seq = 0; halo(true); }
+  };
+  seq = requestAnimationFrame(go);
+}
+function finishDraw() {
+  if (drawn >= 1 && !seq) return;
+  cancelAnimationFrame(seq);
+  seq = 0;
+  reveal(1);
+  halo(true);
+}
+function count(el, to, ms, delay = 0, from = 0) {
+  const t0 = performance.now() + delay;
+  const go = now => {
+    if (!el.isConnected) return;
+    const t = clamp((now - t0) / ms, 0, 1);
+    el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(go);
+  };
+  el.textContent = fmt(from);
+  requestAnimationFrame(go);
+}
+function setLeg(a, b) {
+  const src = map.getSource('leg');
+  if (src) src.setData({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: b > a ? slice(a, b) : []}});
+}
+function paintAccent() {
+  const c = ACC[accent];
+  ['route-glow', 'leg-glow', 'leg-line'].forEach(id => map.getLayer(id) && map.setPaintProperty(id, 'line-color', c));
+  map.getLayer('poi-dot') && map.setPaintProperty('poi-dot', 'circle-color', poiColor());
+  map.getLayer('fac-dot') && map.setPaintProperty('fac-dot', 'circle-color', c);
+  setProgress(progKm);
+  strip.draw();
+}
+
+const pool = () => { const f = FILTERS.find(x => x[0] === filter)[2]; return S.filter(f).map(s => s.i); };
+function step(d) {
+  if (place != null) {
+    const n = facList[clamp(facList.indexOf(place) + d, 0, facList.length - 1)];
+    if (n != null && n !== place) pickPlace(n);
+    return;
+  }
+  const p = pool(), k = p.indexOf(active), n = k < 0 ? p[d > 0 ? 0 : p.length - 1] : p[clamp(k + d, 0, p.length - 1)];
+  if (n != null && n !== active) { stopPlay(); select(n); }
+}
+const credit = im => `Photo: ${im.by ? esc(im.by) + ' · ' : ''}${esc(im.lic)} · <a href="${esc(im.p)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+function paintShot() {
+  const im = active != null && S[active].img[shot], box = $('#ph');
+  if (!im || !box) return;
+  const old = box.querySelector('img'), img = new Image();
+  img.alt = '';
+  img.src = im.u;
+  old ? old.after(img) : box.prepend(img);
+  (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(() => {
+    img.classList.add('in');
+    if (old) setTimeout(() => old.remove(), 650);
+  }));
+  if ($('#ph-n')) $('#ph-n').textContent = `${shot + 1} / ${S[active].img.length}`;
+  $('#cred').innerHTML = credit(im);
+}
+function lbPaint() {
+  const im = S[active].img[shot];
+  $('#lb-img').src = im.w >= 1400 ? im.u.replace('/960px-', '/1280px-') : im.u;
+  $('#lb-cp').innerHTML = `${esc(im.cap || S[active].name)}<small>Photo: ${im.by ? esc(im.by) + ' · ' : ''}${esc(im.lic)} · <a href="${esc(im.p)}" target="_blank" rel="noopener">Wikimedia Commons</a></small>`;
+}
+function gallery(d) {
+  const n = S[active].img.length;
+  shot = (shot + d + n) % n;
+  paintShot();
+  if ($('#lb').classList.contains('show')) lbPaint();
+}
+function renderCard(i) {
+  const s = S[i], p = S[i - 1], nf = nextFuel(i), d = s.alt - (p ? p.alt : s.alt), pl = pool(), k = pl.indexOf(i), im = s.img || [];
+  const gm = p
+    ? `https://www.google.com/maps/dir/?api=1&origin=${p.pos[1]},${p.pos[0]}&destination=${s.pos[1]},${s.pos[0]}&travelmode=driving`
+    : `https://www.google.com/maps/search/?api=1&query=${s.pos[1]},${s.pos[0]}`;
+  const tour = filter !== 'all' && k > -1;
+  const head = tour ? `${FLAB[filter][0]} ${k + 1} of ${pl.length}${FLAB[filter][0] === TYPE[s.type].label ? '' : ' · ' + TYPE[s.type].label}` : `Stop ${i + 1} of ${N} · ${TYPE[s.type].label}`;
+  const near = NEAR.filter(([c]) => total(i, c)).map(([c, l]) => `<div><b>${l} · ${total(i, c)}</b><span>${at(i, c).filter(q => q.n).slice(0, 3).map(q => `${esc(q.n)} <i>${q.d < .1 ? 'at the stop' : q.d + ' km'}</i>`).join(', ') || 'Mapped without a name'}</span></div>`).join('');
+  const here = HERE.filter(([c]) => total(i, c === 'mechanic' ? 'repair' : c) || s.has.includes(c)).map(([c, l]) => {
+    const n = total(i, c === 'mechanic' ? 'repair' : c), tag = FAC[c] && n ? 'button' : 'span';
+    return `<${tag} class="fc${n || s.has.includes(c) ? ' y' : ''}"${tag === 'button' ? ` data-cat="${c}"` : ''}>${l}${n ? `<i>${n}</i>` : ''}</${tag}>`;
+  }).join('');
+  $('#card').innerHTML = `
+    <button class="x" id="card-x" title="Back to overview">×</button>
+    ${im.length ? `<div class="ph" id="ph">${im.length > 1 ? '<button class="ar l" data-g="-1">‹</button><button class="ar r" data-g="1">›</button><span class="cnt" id="ph-n"></span>' : ''}</div><div class="cred" id="cred"></div>` : ''}
+    <div class="cb">
+    <div class="cap k">Day ${String(s.day).padStart(2, '0')} · ${head}</div>
+    <h2>${esc(s.name)}</h2>
+    ${s.alt >= 3500 ? '<span class="tag">Very high altitude</span>' : ''}
+    ${s.about ? `<p class="ab">${esc(s.about)}${s.more ? ` <a href="${esc(s.more)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ''}</p>` : ''}
+    ${here ? `<div class="here">${here}</div>` : ''}
+    <div class="reads">
+      <div><b>${fmt(s.alt)}</b><span>Altitude m</span></div>
+      <div><b>${fmt(s.km)}</b><span>Km from start</span></div>
+      <div><b>${fuelAt(i) ? 'HERE' : nf == null ? '—' : fmt(nf)}</b><span>${fuelAt(i) ? (nf == null ? 'Fuel' : `Fuel · next ${fmt(nf)} km`) : 'Km to fuel'}</span></div>
+    </div>
+    ${p ? `<div class="leg">From ${esc(p.name)}<br><b>${fmt(s.km - p.km)} km</b> · ${dur(s.km - p.km, paceOf(s))} · ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} m</div>` : ''}
+    <div class="sec"><div class="cap">Why stop</div><p>${esc(s.why)}</p></div>
+    <div class="sec"><div class="cap">Good to know</div><p>${esc(s.tip)}</p></div>
+    ${near ? `<div class="near"><div class="cap">Nearby, from OpenStreetMap</div>${near}</div>` : ''}
+    <div class="nav"><button class="btn" id="n-prev" ${k > 0 ? '' : 'disabled'}>← Prev</button><button class="btn" id="n-next" ${k > -1 && k < pl.length - 1 ? '' : 'disabled'}>Next →</button></div>
+    <a class="gm" href="${gm}" target="_blank" rel="noopener">${p ? 'Open this leg in Google Maps ↗' : 'Open in Google Maps ↗'}</a>
+    </div>`;
+  shot = 0;
+  paintShot();
+  const vals = [s.alt, s.km, fuelAt(i) ? null : nf];
+  if (!play) $('#card').querySelectorAll('.reads b').forEach((el, j) => vals[j] != null && count(el, vals[j], 700, 160, lastRead[j]));
+  lastRead = vals.map(v => v || 0);
+  $('#card').scrollTop = 0;
+}
+
+const stopCam = i => {
+  const s = S[i], low = s.alt < 1000, near = Math.min(i ? s.km - S[i - 1].km : 1e9, i < N - 1 ? S[i + 1].km - s.km : 1e9);
+  const zoom = low ? clamp(15.2 - .75 * Math.log2(Math.max(2, near)), 11.3, 13.8) : s.type === 'pass' || s.type === 'view' ? 12.7 : 12.3;
+  return {center: s.pos, zoom, pitch: low ? 56 : 68, bearing: headingAt(s.km, Math.min(10, TOTAL / 8)) - 16, elevation: s.alt * EXAG};
+};
+const warmStop = (i, hi, from, r) => { const c = stopCam(i); warm(c.center, c.zoom, hi, from, r); };
+function flyStop(i) {
+  const c = stopCam(i);
+  fly({...c, padding: pads(true)}, sharp(c) ? 2800 : 3900, orbit);
+}
+function clearPlace() {
+  place = null;
+  pin && pin.remove();
+  document.querySelectorAll('.frow.on').forEach(r => r.classList.remove('on'));
+}
+const stopHead = (s, sub) => `<button class="fh" data-stop="${s.i}"><span class="th">${thumb(s, 250) ? `<img src="${esc(thumb(s, 250))}" alt="" loading="lazy">` : ''}</span><span><b>${esc(s.name)}</b><i>${sub}</i></span></button>`;
+const facRow = (p, sub, more) => {
+  facList.push(p.i);
+  return `<button class="frow${more ? ' more' : ''}" data-p="${p.i}"><span class="tx"><span class="nm">${esc(pname(p))}</span><span class="mt">${esc(sub)}</span></span><span class="al">km ${fmt(p.km)}</span></button>`;
+};
+const facSection = (head, rows, extra = '') => {
+  const hid = rows.filter(r => r.startsWith('<button class="frow more"')).length;
+  return `<div class="fsec">${head}${rows.join('')}${hid ? `<button class="fmore">${hid === rows.length ? `Show all ${hid}` : `Show ${hid} more`}</button>` : ''}${extra}</div>`;
+};
+const spot = p => p.s >= 0 ? (p.d < .1 ? 'at the stop' : p.d + ' km away') : (p.off < .1 ? 'on the road' : p.off + ' km off the road');
+function facHtml(c) {
+  facList = [];
+  const items = P.filter(p => p.c === c), out = [];
+  if (c === 'fuel') {
+    let last = null;
+    const add = (head, list) => {
+      const d = last == null ? 0 : list[0].km - last;
+      if (d >= 50) out.push(`<div class="fgap${d >= 150 ? ' big' : ''}">${d >= 150 ? `No pump for ${fmt(d)} km` : `${fmt(d)} km to the next pump`}</div>`);
+      last = list[list.length - 1].km;
+      out.push(head);
+    };
+    const row = (p, more) => facRow(p, `${p.k}${p.b ? ' · ' + p.b : ''} · ${spot(p)}`, more);
+    S.forEach((s, i) => {
+      const lo = i ? S[i - 1].km : -1, loose = items.filter(p => p.s < 0 && p.km > lo && p.km <= s.km), here = at(i, c).sort((x, y) => x.km - y.km);
+      if (loose.length > 3) {
+        const far = Math.max(...loose.map((p, j) => p.km - (j ? loose[j - 1].km : last == null ? p.km : last)));
+        add(facSection(`<div class="fh loose"><b>On the way to ${esc(s.name)}</b><i>${loose.length} pumps mapped · longest gap ${fmt(far)} km</i></div>`, loose.map(p => row(p, true))), loose);
+      } else loose.forEach(p => add(facSection(`<div class="fh loose"><b>${esc(p.a || `Around km ${fmt(p.km)}`)}</b><i>On the way to ${esc(s.name)} · km ${fmt(p.km)}</i></div>`, [row(p)]), [p]));
+      if (here.length) add(facSection(stopHead(s, `${total(i, c)} ${FAC.fuel[total(i, c) > 1 ? 1 : 0]} mapped`), here.map((p, j) => row(p, j >= 4))), here);
+      else if (s.has.includes('fuel')) add(facSection(stopHead(s, 'Reported in trip notes · not on the map'), []), [{km: s.km}]);
+    });
+  } else S.forEach((s, i) => {
+    const lo = i ? S[i - 1].km : -1, groups = [];
+    items.filter(p => p.s < 0 && p.km > lo && p.km <= s.km).forEach(p => {
+      const key = p.a || `Around km ${Math.round(p.km / 5) * 5}`, g = groups[groups.length - 1];
+      g && g.key === key ? g.list.push(p) : groups.push({key, list: [p]});
+    });
+    groups.forEach(g => out.push(facSection(`<div class="fh loose"><b>${esc(g.key)}</b><i>On the way to ${esc(s.name)} · km ${fmt(g.list[0].km)} · ${g.list.length} mapped</i></div>`, g.list.map((p, j) => facRow(p, `${p.k} · ${spot(p)}`, j >= 4)))));
+    const here = at(i, c), n = total(i, c);
+    if (here.length || s.has.includes(c)) out.push(facSection(stopHead(s, n ? `${n} ${FAC[c][n > 1 ? 1 : 0]} mapped` : 'Available here · none mapped'), here.map((p, j) => facRow(p, `${p.k} · ${spot(p)}`, j >= 4)), n > here.length ? `<div class="fnote more">${n - here.length} more on OpenStreetMap</div>` : ''));
+  });
+  const sum = c === 'fuel' ? (!gap.a ? `<b>${pumps.length} fuel point${pumps.length === 1 ? '' : 's'}</b> on this route.` : gap.km >= 40 ? `<b>Longest stretch without a pump: ${fmt(gap.km)} km</b>, from ${esc(gap.a.name)} to ${esc(gap.b.name)}.` : `<b>${pumps.length} fuel points</b> on this route, never more than ${fmt(Math.max(1, gap.km))} km apart.`) : `<b>${items.length} ${FAC[c][1]}</b> mapped along this route.`;
+  return `<div class="fsum">${sum}<small>From OpenStreetMap and trip notes. Confirm before relying on any of them.</small></div>${out.join('')}`;
+}
+function renderPlace(pi) {
+  const p = P[pi], k = facList.indexOf(pi), s = p.s >= 0 ? S[p.s] : null, im = s && s.img[0], np = p.c === 'fuel' ? nextPump(p.km) : null;
+  const where = s ? (p.d < .1 ? `In ${s.name}` : `${p.d} km from ${s.name}`) : `${p.a ? p.a + ', on the way' : 'On the way'}${p.off < .1 ? '' : `, ${p.off} km off the road`}`;
+  const web = p.w && /^https?:\/\//i.test(p.w) ? p.w : p.w && /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(p.w) ? 'https://' + p.w : '';
+  const info = [['Type', p.k + (p.b ? ' · ' + p.b : '')], ['Open', p.h], ['Phone', p.t]].filter(r => r[1]).map(([l, v]) => `<div><b>${l}</b><span>${esc(v)}</span></div>`).join('') + (web ? `<div><b>Web</b><a href="${esc(web)}" target="_blank" rel="noopener noreferrer">${esc(web.replace(/^https?:\/\//i, '').slice(0, 36))}</a></div>` : '');
+  $('#card').innerHTML = `
+    <button class="x" id="card-x" title="Back to overview">×</button>
+    ${im ? `<div class="ph still"><img class="in" src="${esc(im.u)}" alt=""><span class="cnt">Near ${esc(s.name)}</span></div><div class="cred">${credit(im)}</div>` : ''}
+    <div class="cb">
+    <div class="cap k">${PCAT[CATS.indexOf(p.c)]} · ${k + 1} of ${facList.length}</div>
+    <h2 class="sm">${esc(pname(p))}</h2>
+    ${np != null && np >= 150 ? `<span class="tag">Last pump for ${fmt(np)} km</span>` : ''}
+    <p class="ab">${esc(where)}.</p>
+    <div class="reads">
+      <div><b>${fmt(altAt(p.km))}</b><span>Altitude m</span></div>
+      <div><b>${fmt(p.km)}</b><span>Km from start</span></div>
+      <div><b>${p.c === 'fuel' ? (np == null ? '—' : fmt(np)) : p.off}</b><span>${p.c === 'fuel' ? 'Km to pump' : 'Km off road'}</span></div>
+    </div>
+    <div class="info">${info}</div>
+    <div class="sec"><p class="src">From OpenStreetMap. Confirm it is open before you rely on it.</p></div>
+    <div class="nav"><button class="btn" id="n-prev" ${k > 0 ? '' : 'disabled'}>← Prev</button><button class="btn" id="n-next" ${k < facList.length - 1 ? '' : 'disabled'}>Next →</button></div>
+    <a class="gm" href="https://www.google.com/maps/search/?api=1&query=${p.p[1]},${p.p[0]}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+    </div>`;
+  $('#card').scrollTop = 0;
+}
+function pickPlace(pi) {
+  finishDraw();
+  stopPlay();
+  const p = P[pi], cam = {center: p.p, zoom: 14.2, pitch: 58, bearing: headingAt(p.km, 6) - 16, elevation: altAt(p.km) * EXAG};
+  place = pi;
+  active = null;
+  document.body.classList.add('sel');
+  document.body.classList.remove('list');
+  rows.forEach(r => r.classList.remove('on'));
+  marks.forEach(m => { m.el.classList.remove('on'); m.el.style.zIndex = ''; });
+  document.querySelectorAll('.frow').forEach(r => {
+    const on = +r.dataset.p === pi;
+    r.classList.toggle('on', on);
+    if (on && r.classList.contains('more')) r.closest('.fsec').classList.add('open');
+    if (on) r.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  });
+  renderPlace(pi);
+  setProgress(p.km);
+  setLeg(0, 0);
+  pin.getElement().innerHTML = `<span class="pd">${ico(p.c)}</span><span class="lbl"><b>${esc(pname(p))}</b><i>${esc(p.k)}</i></span>`;
+  pin.setLngLat(p.p).addTo(map);
+  warm(cam.center, cam.zoom, true, 0, 1);
+  warm(cam.center, cam.zoom);
+  fly({...cam, padding: pads(true)}, sharp(cam) ? 2600 : 3400, orbit);
+}
+function showFac(c) {
+  if (!map.getLayer('fac-dot')) return;
+  const on = !!FAC[c];
+  ['poi-dot', 'poi-name'].forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'));
+  ['fac-dot', 'fac-name'].forEach(id => {
+    map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    if (on) map.setFilter(id, ['==', ['get', 'c'], CATS.indexOf(c)]);
+  });
+  if (on) map.setLayerZoomRange('fac-name', c === 'fuel' ? 6.5 : 11.6, 24);
+}
+function select(i, o = {}) {
+  finishDraw();
+  clearPlace();
+  active = i;
+  const s = S[i], p = S[i - 1];
+  if (!o.playing) {
+    const pl = pool(), k = pl.indexOf(i);
+    warmStop(i, true, 0, 1);
+    [pl[k - 1], pl[k + 2], i, pl[k + 1]].forEach(j => j != null && warmStop(j));
+  }
+  document.body.classList.add('sel');
+  document.body.classList.remove('list');
+  rows.forEach((r, k) => r.classList.toggle('on', k === i));
+  marks.forEach((m, k) => { m.el.classList.toggle('on', k === i); m.el.style.zIndex = k === i ? 6 : ''; });
+  rows[i].scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  renderCard(i);
+  if (!o.playing) { setProgress(s.km); setLeg(p ? p.km : s.km, s.km); flyStop(i); }
+}
+function overview(ms = 2600) {
+  finishDraw();
+  clearPlace();
+  active = null;
+  document.body.classList.remove('sel', 'list');
+  rows.forEach(r => r.classList.remove('on'));
+  marks.forEach(m => { m.el.classList.remove('on'); m.el.style.zIndex = ''; });
+  setProgress(TOTAL);
+  setLeg(0, 0);
+  fly(frame(), ms, sway);
+}
+function setFilter(k, quiet, atStop) {
+  filter = k;
+  const f = FILTERS.find(x => x[0] === k)[2], on = k !== 'all', fac = !!FAC[k];
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === k));
+  S.forEach(s => { const ok = f(s); rows[s.i].classList.toggle('hide', !ok); marks[s.i] && marks[s.i].el.classList.toggle('off', !ok); });
+  days.forEach(d => {
+    $(`.day-h[data-d="${d.n}"]`).classList.toggle('hide', !d.stops.some(f));
+    $(`.day-n[data-d="${d.n}"]`).classList.toggle('hide', on);
+  });
+  facList = [];
+  $('.days').classList.toggle('facmode', fac);
+  $('#fac').innerHTML = fac ? facHtml(k) : '';
+  $('#fbar').classList.toggle('show', on);
+  if (on) $('#fbar span').innerHTML = fac ? `<b>${k === 'fuel' ? pumps.length : facList.length}</b> ${k === 'fuel' ? 'fuel points' : FAC[k][1]} on this route` : `<b>${S.filter(f).length}</b> ${FLAB[k][1]} on this route`;
+  showFac(k);
+  $('.days').scrollTop = 0;
+  strip.draw();
+  if (quiet) return;
+  stopPlay();
+  if (fac && facList.length) {
+    const lead = atStop != null ? atStop : (S.find(s => total(s.i, k) && (k === 'stay' ? s.i && nights.has(s.i) : k === 'food' && s.type === 'food')) || {}).i;
+    const first = lead == null ? null : facList.find(pi => P[pi].s === lead);
+    return pickPlace(first == null ? facList[0] : first);
+  }
+  const first = on && S.find(f);
+  first ? select(first.i) : overview();
+}
+
+const strip = (() => {
+  const el = $('#strip');
+  let x, y, H, base, kmOf, shown = TOTAL;
+  function reveal(km) {
+    shown = km;
+    if (x && el.firstChild) el.firstChild.style.clipPath = km >= TOTAL ? '' : `inset(0 ${Math.max(0, el.clientWidth - x(km) - 3).toFixed(1)}px 0 0)`;
+  }
+  function draw() {
+    const Wd = el.clientWidth, small = Wd < 600;
+    H = el.clientHeight;
+    const m = {l: small ? 14 : 62, r: small ? 14 : 30, t: 46, b: small ? 24 : 40}, iw = Wd - m.l - m.r, ih = H - m.t - m.b, PEAK = Math.max(...T.profile), TOP = Math.max(300, PEAK * 1.13), grid = [100, 200, 500, 1000, 2000].find(g => TOP / g <= 3.2) || 2000, tick = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(t => TOTAL / t <= (small ? 5 : 10)) || 1000;
+    x = km => m.l + km / TOTAL * iw;
+    y = a => m.t + ih - a / TOP * ih;
+    base = y(0);
+    const f = FILTERS.find(q => q[0] === filter)[2];
+    let d = '';
+    T.profile.forEach((a, k) => { d += `${k ? 'L' : 'M'}${x(Math.min(TOTAL, k * T.profile_step_km)).toFixed(1)} ${y(a).toFixed(1)}`; });
+    const area = `${d}L${x(TOTAL).toFixed(1)} ${base}L${x(0)} ${base}Z`;
+    const o = [`<defs><clipPath id="cp"><rect id="cpr" x="0" y="0" width="0" height="${H}"/></clipPath></defs>`];
+    if (!small) for (let a = grid; a < TOP * .97; a += grid) o.push(`<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(a)}" y2="${y(a)}" stroke="#3a3a3f" stroke-width=".6"/><text class="d" x="${m.l - 9}" y="${y(a) + 3}" text-anchor="end">${fmt(a)} m</text>`);
+    if (PEAK >= 3500) o.push(`<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(3500)}" y2="${y(3500)}" stroke="var(--accent)" stroke-width=".8" stroke-dasharray="2 4" opacity=".8"/><text class="a" x="${m.l + 8}" y="${y(3500) - 6}">Very high altitude · above 3,500 m</text>`);
+    days.forEach(dd => {
+      const x0 = x(dd.startKm), wd = x(dd.endKm) - x0;
+      if (dd.startKm > 0) o.push(`<line x1="${x0}" x2="${x0}" y1="${m.t - 34}" y2="${base}" stroke="#3a3a3f" stroke-width=".8"/>`);
+      const lab = wd > 210 ? `Day ${String(dd.n).padStart(2, '0')} <tspan class="d">${esc(dd.from)} — ${esc(dd.to)}</tspan>` : wd > 46 ? `Day ${String(dd.n).padStart(2, '0')}` : `D${dd.n}`;
+      if (wd > 22) o.push(`<text x="${x0 + 8}" y="${m.t - 24}" font-weight="700">${lab}</text>`);
+    });
+    o.push(`<path d="${area}" fill="rgba(255,255,255,.07)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>`);
+    o.push(`<g clip-path="url(#cp)"><path d="${area}" fill="var(--accent)" opacity=".2"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.7"/></g>`);
+    o.push(`<line x1="${m.l}" x2="${Wd - m.r}" y1="${base}" y2="${base}" stroke="#3a3a3f"/>`);
+    for (let k = 0; k <= TOTAL; k += tick) o.push(`<text class="d" x="${x(k)}" y="${base + 14}" text-anchor="middle">${k}${k ? '' : ' km'}</text>`);
+    if (gap.a && !small && gap.km >= 60) {
+      const xa = x(gap.a.km), xb = x(gap.b.km), yb = base + 31;
+      o.push(`<path d="M${xa} ${yb - 4}V${yb}H${xb}V${yb - 4}" fill="none" stroke="var(--accent)" stroke-width="1"/><text class="a ol" x="${(xa + xb) / 2}" y="${yb + 3}" text-anchor="middle" font-weight="700">No petrol pump · ${fmt(gap.km)} km</text>`);
+    }
+    let lastPump = -99;
+    pumps.forEach(q => {
+      if (x(q.km) - lastPump < 4) return;
+      lastPump = x(q.km);
+      o.push(`<rect x="${lastPump - 2.5}" y="${base - 2.5}" width="5" height="5" fill="var(--accent)"/>`);
+    });
+    S.forEach(s => {
+      const on = f(s), nt = nights.has(s.i);
+      o.push(`<circle cx="${x(s.km)}" cy="${y(s.alt)}" r="${nt ? 3.3 : 2.3}" fill="${nt ? '#fff' : '#050506'}" stroke="#fff" stroke-width="1" opacity="${on ? 1 : .2}"/>`);
+    });
+    const placed = [];
+    S.filter(s => s.type === 'pass').sort((a, b) => b.alt - a.alt).forEach(s => { if (placed.every(q => Math.abs(x(q.km) - x(s.km)) > 84)) placed.push(s); });
+    placed.sort((a, b) => a.km - b.km).forEach((s, k) => {
+      const an = placed.length < 2 ? 'middle' : k === 0 ? 'end' : k === placed.length - 1 ? 'start' : 'middle';
+      o.push(`<text class="ol" x="${x(s.km) + (an === 'end' ? -6 : an === 'start' ? 6 : 0)}" y="${y(s.alt) - (an === 'middle' ? 9 : 4)}" text-anchor="${an}" font-weight="700">${esc(s.name)} <tspan class="d" font-weight="400">${fmt(s.alt)}</tspan></text>`);
+    });
+    o.push(`<g id="act" visibility="hidden"><line y1="${m.t - 6}" y2="${base}" stroke="var(--accent)" stroke-width="1"/><circle r="4.5" fill="var(--accent)" stroke="#050506" stroke-width="1.5"/></g>`);
+    o.push(`<g id="hov" visibility="hidden"><line y1="${m.t - 6}" y2="${base}" stroke="#fff" stroke-width=".8" opacity=".7"/><circle r="3.5" fill="#fff" stroke="#050506" stroke-width="1.5"/><text class="ol" y="${base - 9}" font-weight="700"></text></g>`);
+    el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" preserveAspectRatio="none">${o.join('')}</svg>`;
+    kmOf = e => clamp((e.clientX - el.getBoundingClientRect().left - m.l) / iw * TOTAL, 0, TOTAL);
+    progress(progKm);
+    reveal(shown);
+  }
+  el.addEventListener('pointermove', e => kmOf && hover(kmOf(e)));
+  el.addEventListener('pointerleave', () => kmOf && hover(null));
+  el.addEventListener('click', e => {
+    if (!kmOf) return;
+    const km = kmOf(e), near = S.reduce((b, s) => Math.abs(s.km - km) < Math.abs(b.km - km) ? s : b);
+    stopPlay();
+    if (Math.abs(x(near.km) - x(km)) < 9) return select(near.i);
+    warm(posAt(km), 11.6, true, 0, 1);
+    fly({center: posAt(km), zoom: 11.6, pitch: 64, bearing: headingAt(km, 10) - 16, elevation: altAt(km) * EXAG, padding: pads(document.body.classList.contains('sel'))}, 2400, orbit);
+  });
+  function progress(km) {
+    if (!x) return;
+    const r = $('#cpr'), a = $('#act'), full = km >= TOTAL && active == null && !play;
+    r.setAttribute('width', full ? 0 : x(km));
+    a.setAttribute('visibility', full ? 'hidden' : 'visible');
+    a.querySelector('line').setAttribute('x1', x(km)); a.querySelector('line').setAttribute('x2', x(km));
+    a.querySelector('circle').setAttribute('cx', x(km)); a.querySelector('circle').setAttribute('cy', y(altAt(km)));
+  }
+  function hover(km) {
+    const g = $('#hov');
+    if (km == null) { g.setAttribute('visibility', 'hidden'); hoverMk && hoverMk.remove(); return; }
+    const X = x(km), t = g.querySelector('text'), right = X > el.clientWidth - 150;
+    g.setAttribute('visibility', 'visible');
+    g.querySelector('line').setAttribute('x1', X); g.querySelector('line').setAttribute('x2', X);
+    g.querySelector('circle').setAttribute('cx', X); g.querySelector('circle').setAttribute('cy', y(altAt(km)));
+    t.setAttribute('x', X + (right ? -7 : 7)); t.setAttribute('text-anchor', right ? 'end' : 'start');
+    t.textContent = `km ${fmt(km)} · ${fmt(altAt(km))} m`;
+    if (hoverMk) hoverMk.setLngLat(posAt(km)).addTo(map);
+  }
+  return {draw, progress, reveal};
+})();
+
+function dayTitle(d) {
+  const el = $('#title');
+  el.innerHTML = `<div class="cap">Day ${String(d.n).padStart(2, '0')}</div><b>${esc(d.from)} — ${esc(d.to)}</b><span>${fmt(d.km)} km · ${hrs(d)} ${verb}</span>`;
+  el.style.animationDuration = `${(2.8 / Math.sqrt(speed)).toFixed(2)}s`;
+  el.classList.remove('go');
+  void el.offsetWidth;
+  el.classList.add('go');
+}
+function setSpeed(v) {
+  speed = v;
+  document.querySelectorAll('#spd button').forEach(b => b.classList.toggle('on', +b.dataset.s === v));
+}
+function playCam(km, v) {
+  const w = .3 + .3 * v, look = 4 + 2.2 * v, at = [-w, -w / 2, 0, w / 2, w].map(d => clamp(km + d, 0, TOTAL)), pts = at.map(posAt);
+  const alt = at.reduce((a, q) => a + altAt(q), 0) / 5, hill = hillAt(alt), up = Math.log2(speed);
+  return {
+    center: [pts.reduce((a, p) => a + p[0], 0) / 5, pts.reduce((a, p) => a + p[1], 0) / 5],
+    alt,
+    heading: bearing(posAt(Math.max(0, km - look * .25)), posAt(Math.min(TOTAL, km + look))),
+    zoom: clamp(Math.log2(78271.517 * Math.cos(pts[2][1] * RAD) * 1440 / (V0 * (1 - .59 * hill) * 3200)), 9.5, 14.2) - .55 * up,
+    pitch: 62 + 4 * hill - 2.5 * up
+  };
+}
+function startPlay() {
+  if (play) return;
+  finishDraw();
+  if (filter !== 'all') setFilter('all', true);
+  clearPlace();
+  S.forEach(q => { if (q.img[0]) new Image().src = q.img[0].u; });
+  const from = active != null && active < N - 1 ? S[active].km : 0, c = playCam(from, V0 * speed * .5);
+  play = {km: from, last: 0, brg: c.heading, w: 0, z: c.zoom, p: c.pitch, next: S.findIndex(s => s.km > from + .01), day: 0, warmed: 0};
+  document.body.classList.add('playing');
+  $('#b-play').textContent = 'Pause';
+  setLeg(0, 0);
+  if (from === 0) select(0, {playing: true});
+  rider.setLngLat(posAt(from)).addTo(map);
+  warm(c.center, c.zoom, true, 0, 1);
+  fly({center: c.center, zoom: c.zoom, pitch: c.pitch, bearing: c.heading, elevation: c.alt * EXAG, padding: pads(!isMobile())}, 2000, () => {
+    if (play) { play.last = performance.now(); requestAnimationFrame(tick); }
+  });
+}
+function stopPlay() {
+  if (!play) return;
+  play = null;
+  document.body.classList.remove('playing');
+  $('#b-play').textContent = 'Play trip';
+  $('#title').classList.remove('go');
+  rider.remove();
+}
+function tick(now) {
+  if (!play) return;
+  const dt = Math.min(.05, (now - play.last) / 1000);
+  play.last = now;
+  const base = V0 * (1 - .59 * hillAt(altAt(play.km))) * speed;
+  const a = S[play.next > 0 ? play.next - 1 : N - 1], b = play.next > -1 && play.next < N ? S[play.next] : null;
+  const near = Math.min(Math.abs(play.km - a.km), b ? b.km - play.km : 1e9);
+  const v = base * (.38 + .62 * smooth(clamp(near / Math.max(.3, base * .5), 0, 1)));
+  play.km = Math.min(TOTAL, play.km + v * dt);
+  const c = playCam(play.km, v), diff = ((c.heading - play.brg + 540) % 360) - 180, k = 1.5 + .3 * speed, s = 1 - Math.exp(-dt * 1.6);
+  play.w += (diff * k * k - 2 * k * play.w) * dt;
+  play.brg += play.w * dt;
+  play.z += (c.zoom - play.z) * s;
+  play.p += (c.pitch - play.p) * s;
+  map.jumpTo({center: c.center, bearing: play.brg, pitch: play.p, zoom: play.z, elevation: c.alt * EXAG, padding: pads(!isMobile())});
+  rider.setLngLat(posAt(play.km));
+  setProgress(play.km);
+  const day = days.find(q => play.km < q.endKm) || days[days.length - 1];
+  if (day.n !== play.day) { play.day = day.n; dayTitle(day); }
+  if (now - play.warmed > 350) {
+    play.warmed = now;
+    warm(posAt(Math.min(TOTAL, play.km + v * 2.5)), play.z);
+    warm(posAt(Math.min(TOTAL, play.km + v * 6)), play.z, false, 1);
+  }
+  while (play.next > -1 && play.next < N && S[play.next].km <= play.km) { select(play.next, {playing: true}); play.next++; }
+  if (play.km >= TOTAL) { stopPlay(); select(N - 1); return; }
+  requestAnimationFrame(tick);
+}
+
+function hud() {
+  const c = map.getCenter(), b = (map.getBearing() + 360) % 360;
+  const g = map.getCenterElevation() / EXAG;
+  $('#hud').innerHTML = `<span>${Math.abs(c.lat).toFixed(4)}° ${c.lat < 0 ? 'S' : 'N'}</span><span>${Math.abs(c.lng).toFixed(4)}° ${c.lng < 0 ? 'W' : 'E'}</span><span>Hdg <b>${String(Math.round(b) % 360).padStart(3, '0')}°</b></span><span>Pitch ${Math.round(map.getPitch())}°</span>${play ? `<span>Km <b>${fmt(play.km)}</b> / ${fmt(TOTAL)}</span>` : ''}${g > 50 ? `<span>Ground <b>${fmt(g)} m</b></span>` : ''}`;
+  $('#c-north svg').style.transform = `rotate(${-b}deg)`;
+  const z = map.getZoom();
+  document.body.dataset.z = z < ovz - .9 ? 'far' : z < ovz + 2.2 ? 'mid' : 'near';
+}
+
+let hw = 0;
+const hoverWarm = i => { clearTimeout(hw); hw = setTimeout(() => warmStop(i), 140); };
+function enter(ms) {
+  document.body.classList.remove('intro');
+  strip.draw();
+  if (ms > 0) {
+    document.querySelectorAll('.stat .num').forEach(el => count(el, +el.dataset.n, 1900, 1100));
+    drawRoute(3600, ms * .5);
+  } else {
+    reveal(1);
+    halo(true);
+  }
+  fly(frame(), ms, sway);
+  setTimeout(() => { S.forEach((s, i) => warmStop(i, false, 3, 1)); [1, 0].forEach(i => warmStop(i)); }, ms + 600);
+}
+
+map.on('load', () => {
+  map.addSource('route', {type: 'geojson', lineMetrics: true, data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: line}}});
+  map.addSource('leg', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: []}}});
+  const lay = {'line-cap': 'round', 'line-join': 'round'};
+  map.addLayer({id: 'route-case', type: 'line', source: 'route', layout: lay, paint: {'line-color': '#000', 'line-opacity': .6, 'line-width': W(4, 7, 11), 'line-blur': 1.5}}, 'places');
+  map.addLayer({id: 'route-glow', type: 'line', source: 'route', layout: lay, paint: {'line-color': ACC[accent], 'line-opacity': .3, 'line-width': W(8, 13, 14), 'line-blur': W(6, 9, 10)}}, 'places');
+  map.addLayer({id: 'route-line', type: 'line', source: 'route', layout: lay, paint: {'line-width': W(1.8, 3, 3.8), 'line-gradient': grad()}}, 'places');
+  map.addLayer({id: 'leg-glow', type: 'line', source: 'leg', layout: lay, paint: {'line-color': ACC[accent], 'line-opacity': .4, 'line-width': W(10, 14, 15), 'line-blur': W(8, 10, 11)}}, 'places');
+  map.addLayer({id: 'leg-line', type: 'line', source: 'leg', layout: lay, paint: {'line-color': ACC[accent], 'line-width': W(2.6, 3.8, 4.6)}}, 'places');
+  map.addSource('pois', {type: 'geojson', data: {type: 'FeatureCollection', features: P.map(p => ({type: 'Feature', properties: {c: CATS.indexOf(p.c), t: `${PCAT[CATS.indexOf(p.c)]} · ${pname(p)}`, n: pname(p)}, geometry: {type: 'Point', coordinates: p.p}}))}});
+  map.addLayer({id: 'poi-dot', type: 'circle', source: 'pois', minzoom: 11.3, paint: {'circle-radius': ['interpolate', ['linear'], ['zoom'], 11.3, 1.8, 14, 4], 'circle-color': poiColor(), 'circle-stroke-color': '#000', 'circle-stroke-width': 1.1}}, 'places');
+  map.addLayer({id: 'poi-name', type: 'symbol', source: 'pois', minzoom: 12.1, layout: {'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.5, 'text-anchor': 'left', 'text-offset': [.7, 0], 'text-max-width': 12, 'symbol-sort-key': ['get', 'c']}, paint: {'text-color': 'rgba(255,255,255,.92)', ...HALO}});
+  map.addLayer({id: 'fac-dot', type: 'circle', source: 'pois', layout: {visibility: 'none'}, paint: {'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2.6, 10, 4.2, 14, 6.5], 'circle-color': ACC[accent], 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5}});
+  map.addLayer({id: 'fac-name', type: 'symbol', source: 'pois', layout: {visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [.8, 0], 'text-max-width': 12}, paint: {'text-color': '#fff', ...HALO}});
+  pin = new maplibregl.Marker({element: Object.assign(document.createElement('div'), {className: 'pin'}), anchor: 'center'});
+
+  marks = S.map(s => {
+    const el = document.createElement('div');
+    el.className = `mk t-${s.type}${major.has(s.i) ? ' night' : ''}${[...major].indexOf(s.i) % 2 === 1 ? ' alt' : ''}${s.i === 0 || s.i === N - 1 ? ' edge' : ''}`;
+    el.innerHTML = `<div class="mk-in"><span class="dot"><b>${s.i + 1}</b></span><span class="lbl"><b>${esc(s.name)}</b><i>${fmt(s.alt)} m</i></span></div>`;
+    el.addEventListener('click', e => { e.stopPropagation(); stopPlay(); select(s.i); });
+    el.addEventListener('pointerenter', () => hoverWarm(s.i));
+    new maplibregl.Marker({element: el, anchor: 'center'}).setLngLat(s.pos).addTo(map);
+    return {el};
+  });
+  setSpeed(speed);
+  halo(false);
+  warm(MID, frame().zoom, false, 0, 2);
+  const mk = c => { const e = document.createElement('div'); e.className = c; return new maplibregl.Marker({element: e, anchor: 'center'}); };
+  rider = mk('rider');
+  hoverMk = mk('rider h');
+  strip.draw();
+  hud();
+  map.on('move', hud);
+  let laned = 0;
+  map.on('moveend', () => {
+    if (document.body.dataset.z !== 'mid' || !document.body.classList.contains('wide') || performance.now() - laned < 600) return;
+    laned = performance.now();
+    const put = S.map(q => map.project(q.pos)).map(c => ({x0: c.x - 13, x1: c.x + 13, y0: c.y - 13, y1: c.y + 13}));
+    [...major].map(i => ({i, p: map.project(S[i].pos), w: S[i].name.length * 8.4 + 24})).sort((a, b) => a.p.x - b.p.x).forEach(q => {
+      const lanes = [[-34, '', ''], [34, 'alt', ''], [-75, '', 'l2'], [75, 'alt', 'l2']].map(([dy, a, l]) => ({a, l, x0: q.p.x - q.w / 2, x1: q.p.x + q.w / 2, y0: q.p.y + dy - 19, y1: q.p.y + dy + 19}));
+      const hit = r => put.reduce((n, o) => n + (r.x0 < o.x1 + 6 && r.x1 > o.x0 - 6 && r.y0 < o.y1 + 4 && r.y1 > o.y0 - 4 ? 1 : 0), 0);
+      const best = lanes.reduce((a, b) => hit(b) < hit(a) ? b : a);
+      put.push(best);
+      marks[q.i].el.classList.toggle('alt', best.a === 'alt');
+      marks[q.i].el.classList.toggle('l2', best.l === 'l2');
+    });
+  });
+  ['mousedown', 'wheel', 'touchstart'].forEach(ev => map.getCanvasContainer().addEventListener(ev, userTakes, {capture: true, passive: true}));
+
+  if (Q.has('skip') || Q.has('stop') || Q.has('play')) {
+    enter(0);
+    if (Q.has('stop')) setTimeout(() => select(clamp(+Q.get('stop') - 1, 0, N - 1)), 400);
+    if (Q.has('play')) setTimeout(startPlay, 600);
+  } else {
+    map.easeTo({center: [MID[0] - 4, MID[1] - 8], zoom: map.getZoom() + .35, duration: 45000, easing: t => t, freezeElevation: true});
+  }
+  map.once('idle', () => { window.__ready = true; });
+});
+
+$('#begin').addEventListener('click', () => enter(6500));
+$('#rail').addEventListener('click', e => {
+  const r = e.target.closest('.row'), fr = e.target.closest('.frow'), fh = e.target.closest('.fh[data-stop]'), fm = e.target.closest('.fmore');
+  if (r) { stopPlay(); select(+r.dataset.i); }
+  if (fr) pickPlace(+fr.dataset.p);
+  if (fh) { stopPlay(); select(+fh.dataset.stop); }
+  if (fm) fm.closest('.fsec').classList.add('open');
+  if (e.target.closest('#f-all')) setFilter('all');
+  if (e.target.closest('#rail-x')) document.body.classList.remove('list');
+});
+$('#rail').addEventListener('pointerover', e => {
+  const r = e.target.closest('.row');
+  if (r) hoverWarm(+r.dataset.i);
+});
+$('#bar').addEventListener('click', e => {
+  const c = e.target.closest('.chip'), s = e.target.closest('.sw'), v = e.target.closest('#spd button');
+  if (c) setFilter(c.dataset.f);
+  if (v) setSpeed(+v.dataset.s);
+  if (s) { accent = s.dataset.a; applyAccent(); document.querySelectorAll('.sw').forEach(q => q.classList.toggle('on', q === s)); paintAccent(); }
+  if (e.target.closest('#b-play')) play ? stopPlay() : startPlay();
+  if (e.target.closest('#b-over')) { stopPlay(); overview(); }
+  if (e.target.closest('#b-list')) document.body.classList.add('list');
+});
+$('#card').addEventListener('click', e => {
+  const g = e.target.closest('[data-g]'), cat = e.target.closest('[data-cat]');
+  if (g) return gallery(+g.dataset.g);
+  if (cat) return setFilter(cat.dataset.cat, false, active);
+  if (e.target.closest('#ph')) { $('#lb').classList.add('show'); return lbPaint(); }
+  if (e.target.closest('#card-x')) { stopPlay(); overview(); }
+  if (e.target.closest('#n-prev')) step(-1);
+  if (e.target.closest('#n-next')) step(1);
+});
+$('#lb').addEventListener('click', e => {
+  const g = e.target.closest('[data-g]');
+  if (g) return gallery(+g.dataset.g);
+  if (!e.target.closest('#lb-img') && !e.target.closest('a')) $('#lb').classList.remove('show');
+});
+const nudge = (o, ms) => { const c = map.getCenter(); fly({center: [c.lng, c.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), elevation: map.getCenterElevation(), padding: map.getPadding(), ...o}, ms); };
+$('#c-north').addEventListener('click', () => nudge({bearing: 0, pitch: 0}, 900));
+$('#c-in').addEventListener('click', () => nudge({zoom: map.getZoom() + 1}, 350));
+$('#c-out').addEventListener('click', () => nudge({zoom: map.getZoom() - 1}, 350));
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('intro')) { if (e.key === 'Enter' || e.key === ' ') enter(6500); return; }
+  const lb = $('#lb').classList.contains('show');
+  if (lb && e.key === 'Escape') return $('#lb').classList.remove('show');
+  if (lb && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return gallery(e.key === 'ArrowRight' ? 1 : -1);
+  if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'Escape') { stopPlay(); overview(); }
+  if (['1', '2', '4'].includes(e.key)) setSpeed(+e.key);
+  if (e.key === ' ') { e.preventDefault(); play ? stopPlay() : startPlay(); }
+});
+let rz;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => strip.draw(), 120); });
+})();
+</script>
+</body>
+</html>

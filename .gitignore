@@ -1,0 +1,10 @@
+# Cached API responses (OSRM, Overpass, Wikimedia, terrain tiles). The engine re-downloads them on demand.
+.cache/
+
+# Stray empty npm lockfile
+package-lock.json
+
+# OS and Python noise
+.DS_Store
+__pycache__/
+*.pyc

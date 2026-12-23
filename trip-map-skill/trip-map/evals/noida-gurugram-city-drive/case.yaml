@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: noida-gurugram-city-drive
+expected_outcome: |
+  A single HTML trip map for a one-day drive from Noida to Gurugram. It follows a real
+  road route, has a handful of worthwhile stops in travel order with reviewed photos and
+  short descriptions, shows petrol pumps along the way, and the final message says what
+  was checked and what is a suggestion.

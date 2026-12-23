@@ -1,0 +1,5 @@
+trip-map-workspace/
+.DS_Store
+__pycache__/
+*.pyc
+.cache/

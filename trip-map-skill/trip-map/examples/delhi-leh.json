@@ -1,0 +1,538 @@
+{
+ "meta": {
+  "title": "Delhi to Leh",
+  "eyebrow": "Road expedition · Motorcycle",
+  "verb": "riding",
+  "season": "June to September",
+  "region": "India",
+  "country": "in",
+  "summary": "{km} km across four high Himalayan passes. Five riding days, {stops} stops, and one {gap} km stretch without a petrol pump."
+ },
+ "days": [
+  {
+   "n": 1,
+   "from": "Delhi",
+   "to": "Chandigarh",
+   "pace_kmh": 52,
+   "note": "Flat highway. An easy day to settle into the bike."
+  },
+  {
+   "n": 2,
+   "from": "Chandigarh",
+   "to": "Manali",
+   "pace_kmh": 40,
+   "note": "Into the hills along the Beas. Longest day in the saddle so far."
+  },
+  {
+   "n": 3,
+   "from": "Manali",
+   "to": "Jispa",
+   "pace_kmh": 30,
+   "note": "Short on purpose. Your body needs a night at 3,200 m."
+  },
+  {
+   "n": 4,
+   "from": "Jispa",
+   "to": "Sarchu",
+   "pace_kmh": 26,
+   "note": "First high pass and the highest night of the trip."
+  },
+  {
+   "n": 5,
+   "from": "Sarchu",
+   "to": "Leh",
+   "pace_kmh": 30,
+   "note": "Three passes, the More Plains, then down to the Indus."
+  }
+ ],
+ "stops": [
+  {
+   "name": "Delhi",
+   "type": "start",
+   "day": 1,
+   "lat": 28.6129,
+   "lng": 77.2295,
+   "why": "Leave before 5:30 AM to clear NCR traffic before it builds.",
+   "tip": "Full tank, tyre pressure and chain check before you roll.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Delhi",
+   "photo_query": "India Gate New Delhi",
+   "photo_picks": [
+    2,
+    0,
+    3
+   ],
+   "about": "India's capital territory, spread along the Yamuna. This route starts at India Gate."
+  },
+  {
+   "name": "Murthal",
+   "type": "food",
+   "day": 1,
+   "lat": 29.03,
+   "lng": 77.072,
+   "why": "Highway dhabas known for parathas. The standard first breakfast stop out of Delhi.",
+   "tip": "Keep it short. The ride is easy, the afternoon heat on NH44 is not.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "network"
+   ],
+   "wiki": "Murthal",
+   "photo_query": "Murthal dhaba",
+   "photo_picks": [
+    0
+   ],
+   "about": "A village in Sonipat district, Haryana, about 45 km from New Delhi, known across north India for its highway dhabas."
+  },
+  {
+   "name": "Chandigarh",
+   "type": "stay",
+   "day": 1,
+   "lat": 30.7333,
+   "lng": 76.7794,
+   "why": "Last big city on the route. Sort out anything you forgot: spares, cash, riding gear.",
+   "tip": "A hotel on the Mohali or Kharar side puts you on the Manali road without crossing the city next morning.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Chandigarh",
+   "photo_query": "Chandigarh Sukhna Lake",
+   "photo_picks": [
+    1,
+    0,
+    4
+   ],
+   "about": "A planned city and union territory near the foot of the Shivalik hills, and the shared capital of Punjab and Haryana."
+  },
+  {
+   "name": "Mandi",
+   "type": "food",
+   "day": 2,
+   "lat": 31.7087,
+   "lng": 76.932,
+   "why": "About two-thirds through the day. Lunch and fuel before the Beas gorge section.",
+   "tip": "Landslides are common between Mandi and Kullu in July and August. Check road status before leaving.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Mandi, Himachal Pradesh",
+   "photo_query": "Mandi Himachal Pradesh town Beas",
+   "photo_picks": [
+    0,
+    1,
+    2
+   ],
+   "about": "A district headquarters town on the Beas in Himachal Pradesh, formerly known as Mandav Nagar."
+  },
+  {
+   "name": "Manali",
+   "type": "stay",
+   "day": 2,
+   "lat": 32.2432,
+   "lng": 77.1892,
+   "why": "Last full-service town before Leh: ATMs, mechanics, spares and gear shops.",
+   "tip": "Withdraw cash here. ATMs beyond Keylong are not dependable until Leh.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Manali, Himachal Pradesh",
+   "photo_query": "Manali Himachal Pradesh town",
+   "photo_picks": [
+    5,
+    4,
+    2
+   ],
+   "about": "A resort town at the northern end of the Kullu Valley, on the Beas River."
+  },
+  {
+   "name": "Atal Tunnel",
+   "type": "view",
+   "day": 3,
+   "lat": 32.366,
+   "lng": 77.133,
+   "why": "A 9 km tunnel under Rohtang at about 3,000 m. It replaced the Rohtang Pass climb and cut hours off the ride to Keylong.",
+   "tip": "No stopping inside. The speed limit is camera-enforced.",
+   "has": [
+    "network"
+   ],
+   "wiki": "Atal Tunnel",
+   "photo_query": "Atal Tunnel Rohtang portal",
+   "photo_picks": [
+    0,
+    7,
+    3
+   ],
+   "about": "A 9.02 km road tunnel between Manali and Keylong that bypasses Rohtang Pass in the eastern Pir Panjal range."
+  },
+  {
+   "name": "Sissu",
+   "type": "view",
+   "day": 3,
+   "lat": 32.479,
+   "lng": 77.128,
+   "why": "First village in Lahaul after the tunnel. A waterfall across the river and a small lake.",
+   "tip": "The land turns from green Kullu to dry Lahaul here. Wind picks up after noon.",
+   "has": [
+    "food",
+    "stay",
+    "network"
+   ],
+   "wiki": "Sissu",
+   "photo_query": "Sissu Lahaul",
+   "photo_picks": [
+    1,
+    4,
+    8
+   ],
+   "about": "A small town in the Lahaul valley on the right bank of the Chandra river, around 40 km from Manali."
+  },
+  {
+   "name": "Keylong",
+   "type": "fuel",
+   "day": 3,
+   "lat": 32.571,
+   "lng": 77.032,
+   "why": "Fuel stop. The pumps at Tandi, 8 km before, and at Keylong are the last ones until Karu, near Leh.",
+   "tip": "Fill the tank and carry spare fuel if your range is short of the gap. The last proper mechanic is here too.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Keylong",
+   "photo_query": "Keylong Lahaul",
+   "photo_picks": [
+    1,
+    3,
+    0
+   ],
+   "about": "The administrative centre of Lahaul and Spiti district, 71 km north of Manali through the Atal Tunnel. Also spelt Kyelang."
+  },
+  {
+   "name": "Jispa",
+   "type": "stay",
+   "day": 3,
+   "lat": 32.639,
+   "lng": 77.183,
+   "why": "A planned short day. A night here makes tomorrow's jump to Sarchu much easier on the body.",
+   "tip": "Drink water, skip alcohol, take a slow walk in the evening.",
+   "has": [
+    "food",
+    "stay"
+   ],
+   "wiki": "Jispa",
+   "photo_query": "Jispa",
+   "photo_picks": [
+    1,
+    0,
+    3
+   ],
+   "about": "A village of about 200 people on the banks of the Bhaga River, roughly 20 km north of Keylong."
+  },
+  {
+   "name": "Darcha",
+   "type": "food",
+   "day": 4,
+   "lat": 32.672,
+   "lng": 77.201,
+   "why": "Police check-post where rider and vehicle details are registered. Last dhabas before the climb to Baralacha La.",
+   "tip": "Keep ID and bike papers within reach.",
+   "has": [
+    "food"
+   ],
+   "wiki": "Darcha",
+   "photo_query": "Darcha Lahaul",
+   "photo_picks": [
+    0,
+    2,
+    6
+   ],
+   "about": "A pair of villages on the Bhaga River in Lahaul, 7 km beyond Jispa."
+  },
+  {
+   "name": "Suraj Tal",
+   "type": "view",
+   "day": 4,
+   "lat": 32.762,
+   "lng": 77.399,
+   "why": "A high-altitude lake right beside the road, just below Baralacha La.",
+   "tip": "Photo stop only. At this height, do not exert yourself.",
+   "has": [],
+   "wiki": "Suraj Tal",
+   "photo_query": "Suraj Tal lake",
+   "photo_picks": [
+    3,
+    0,
+    4
+   ],
+   "about": "An 800 m long lake just below Baralacha La, also called Tso Kamtsi. It is among the highest lakes in India."
+  },
+  {
+   "name": "Baralacha La",
+   "type": "pass",
+   "day": 4,
+   "lat": 32.759,
+   "lng": 77.421,
+   "refine": "peak",
+   "why": "First of the four high passes. Snow walls line the road early in the season.",
+   "tip": "Water crossings on both sides grow through the day as snow melts. Cross before noon.",
+   "has": [],
+   "wiki": "Bara-lacha la",
+   "photo_query": "Baralacha La",
+   "photo_picks": [
+    0,
+    7,
+    1
+   ],
+   "about": "A high pass linking Lahaul with Ladakh. Suraj Tal lies just below it on the Lahaul side."
+  },
+  {
+   "name": "Sarchu",
+   "type": "stay",
+   "day": 4,
+   "lat": 32.908,
+   "lng": 77.583,
+   "why": "Tent camps on a high plain at the Himachal–Ladakh border. The usual overnight halt.",
+   "tip": "The hardest night for altitude. Headache and poor sleep are common. If symptoms get worse, descend toward Jispa.",
+   "has": [
+    "food",
+    "stay"
+   ],
+   "wiki": "Sarchu",
+   "photo_query": "Sarchu",
+   "photo_picks": [
+    0,
+    8,
+    4
+   ],
+   "about": "A major halt with tented accommodation on the boundary between Himachal Pradesh and Ladakh, between Baralacha La and Lachung La."
+  },
+  {
+   "name": "Gata Loops",
+   "type": "view",
+   "day": 5,
+   "lat": 33.0324,
+   "lng": 77.5983,
+   "why": "21 hairpin bends stacked up one mountainside, climbing toward Nakee La.",
+   "tip": "Stay on the road. The shortcuts between loops are loose gravel.",
+   "has": [],
+   "wiki": "Gata Loops",
+   "photo_query": "Gata Loops",
+   "photo_picks": [
+    0,
+    3
+   ],
+   "about": "A series of 21 hairpin bends that lift the highway out of the Tsarap river valley."
+  },
+  {
+   "name": "Nakee La",
+   "type": "pass",
+   "day": 5,
+   "lat": 33.0639,
+   "lng": 77.6329,
+   "refine": "peak",
+   "why": "Second pass, directly above the loops.",
+   "tip": "Do not linger. Lachung La is next and higher.",
+   "has": [],
+   "wiki": "Nakee La",
+   "photo_query": "Nakee La",
+   "photo_picks": [
+    4,
+    2
+   ],
+   "about": "The pass at the top of the Gata Loops climb. The road dips after it, then rises again to Lachung La."
+  },
+  {
+   "name": "Lachung La",
+   "type": "pass",
+   "day": 5,
+   "lat": 33.078,
+   "lng": 77.644,
+   "refine": "peak",
+   "why": "Third pass, above 5,000 m. The descent to Pang runs through a narrow canyon.",
+   "tip": "The surface on the Pang side is often broken. Keep speed low.",
+   "has": [],
+   "km_hint": 766,
+   "wiki": "Lachulung La",
+   "photo_query": "Lachulung La",
+   "photo_picks": [
+    1,
+    0
+   ],
+   "about": "A motorable pass at about 5,059 m in Ladakh, also written Lachulung La, 54 km north of Sarchu."
+  },
+  {
+   "name": "Pang",
+   "type": "food",
+   "day": 5,
+   "lat": 33.1292,
+   "lng": 77.7843,
+   "why": "Dhaba tents and an army transit camp. The standard lunch stop on this day.",
+   "tip": "The army camp is where to ask for medical help if someone is struggling with altitude.",
+   "has": [
+    "food",
+    "stay"
+   ],
+   "wiki": "Pang, Ladakh",
+   "photo_query": "Pang Ladakh Leh Manali",
+   "photo_picks": [
+    2,
+    0,
+    3
+   ],
+   "about": "A cluster of dhaba tents and an army transit camp at the foot of the climb to the More Plains."
+  },
+  {
+   "name": "More Plains",
+   "type": "view",
+   "day": 5,
+   "lat": 33.3,
+   "lng": 77.86,
+   "why": "A flat plateau high above the tree line, roughly 40 km long. The fastest stretch of the whole highway.",
+   "tip": "Crosswinds are strong in the afternoon.",
+   "has": [],
+   "km_hint": 814,
+   "wiki": "More plains",
+   "photo_query": "More Plains Ladakh",
+   "photo_picks": [
+    0,
+    7
+   ],
+   "about": "A plateau the highway crosses for about 40 km. Its local name, Kiang Chu Thang, means a plain where the kiang, the Tibetan wild ass, finds no water."
+  },
+  {
+   "name": "Tanglang La",
+   "type": "pass",
+   "day": 5,
+   "lat": 33.508,
+   "lng": 77.77,
+   "refine": "peak",
+   "why": "The highest point of the route.",
+   "tip": "Ten minutes at the top is enough. From here it is downhill almost all the way to Leh.",
+   "has": [],
+   "wiki": "Taglang La",
+   "photo_query": "Taglang La",
+   "photo_picks": [
+    0,
+    5,
+    8
+   ],
+   "about": "A high mountain pass at 5,328 m in Leh district, on the Leh–Manali Highway. Also written Taglang La."
+  },
+  {
+   "name": "Upshi",
+   "type": "food",
+   "day": 5,
+   "lat": 33.829,
+   "lng": 77.813,
+   "why": "The road meets the Indus River here. Check-post and dhabas.",
+   "tip": "Only postpaid SIMs from outside the region work in Ladakh.",
+   "has": [
+    "food",
+    "network"
+   ],
+   "wiki": "Upshi",
+   "photo_query": "Upshi Ladakh",
+   "photo_picks": [
+    0,
+    4,
+    6
+   ],
+   "about": "A village and road junction in the Indus valley, 47 km southeast of Leh."
+  },
+  {
+   "name": "Karu",
+   "type": "fuel",
+   "day": 5,
+   "lat": 33.9251,
+   "lng": 77.7344,
+   "why": "First petrol pump since Keylong.",
+   "tip": "Top up even though Leh is close. You will want a full tank for local rides.",
+   "has": [
+    "fuel",
+    "food",
+    "network"
+   ],
+   "wiki": "Karu, Ladakh",
+   "photo_query": "Karu Ladakh",
+   "photo_picks": [
+    0,
+    5
+   ],
+   "about": "A town and military base on the bank of the Indus, 34 km southeast of Leh. Also spelt Kharu."
+  },
+  {
+   "name": "Thiksey Monastery",
+   "type": "view",
+   "day": 5,
+   "lat": 34.056,
+   "lng": 77.667,
+   "why": "A hilltop monastery above the Indus valley, visible from the highway.",
+   "tip": "Save the full visit for a rest day in Leh. Today, take the photo and ride on.",
+   "has": [
+    "food",
+    "network"
+   ],
+   "wiki": "Thikse Monastery",
+   "photo_query": "Thikse Monastery",
+   "photo_picks": [
+    0,
+    5,
+    6
+   ],
+   "about": "A Buddhist monastery of the Gelug school on a hilltop about 19 km east of Leh.",
+   "via": false
+  },
+  {
+   "name": "Leh",
+   "type": "finish",
+   "day": 5,
+   "lat": 34.1647,
+   "lng": 77.5853,
+   "why": "Journey complete. Rest a day or two before going higher to Khardung La, Nubra or Pangong.",
+   "tip": "Take the first day easy. Leh has hospitals, mechanics, ATMs and fuel.",
+   "has": [
+    "fuel",
+    "food",
+    "stay",
+    "mechanic",
+    "atm",
+    "network"
+   ],
+   "wiki": "Leh",
+   "photo_query": "Leh city view",
+   "photo_picks": [
+    1,
+    6,
+    0
+   ],
+   "about": "The largest city and joint capital of Ladakh, and its capital since the medieval period."
+  }
+ ]
+}

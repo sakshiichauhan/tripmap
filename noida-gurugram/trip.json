@@ -1,0 +1,159 @@
+{
+ "meta": {
+  "title": "Noida to Gurugram",
+  "eyebrow": "City drive · Car",
+  "verb": "driving",
+  "season": "Saturday 28 November 2026",
+  "region": "Delhi, India",
+  "country": "in",
+  "summary": "{km} km across south Delhi with {stops} stops worth the detour, from Noida's main market to Cyber Hub.",
+  "notice": [
+   "Check the Delhi vehicle rules before you leave. Reports say cars registered outside Delhi that are below BS-VI may not enter Delhi from 1 November 2026 to 31 January 2027, and this drive crosses Delhi. Sources differ on whether private cars are covered, so confirm with the Delhi transport department.",
+   "Smog curbs (GRAP) can change at short notice. Stage III was reported invoked on 6 November and lifted on 18 November. If it returns, BS-III petrol and BS-IV diesel cars are barred across the NCR.",
+   "Opening hours and fees on the cards come from travel sites that disagree with each other. Check the ASI and Delhi Tourism pages before relying on them."
+  ]
+ },
+ "days": [
+  {
+   "n": 1,
+   "from": "Noida",
+   "to": "Gurugram",
+   "pace_kmh": 24,
+   "note": "Four stops across south Delhi. Start before 9 AM so the monuments are quieter and you reach Cyber Hub by evening."
+  }
+ ],
+ "stops": [
+  {
+   "name": "Noida Sector 18",
+   "type": "start",
+   "day": 1,
+   "q": "Sector 18, Noida",
+   "wiki": "Noida",
+   "why": "Noida's main market, with parking and plenty of places to eat. An easy place to start from.",
+   "tip": "Leave before 9 AM. The DND Flyway, the usual way from Noida into Delhi, is a known bottleneck.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_query": [
+    "Atta Market Noida",
+    "Noida skyline",
+    "DLF Mall of India Noida"
+   ],
+   "about": "A busy commercial sector of Noida, the planned city in Uttar Pradesh founded in 1976. It is home to the DLF Mall of India.",
+   "photo_picks": [
+    6,
+    8
+   ]
+  },
+  {
+   "name": "Humayun's Tomb",
+   "type": "view",
+   "day": 1,
+   "q": "Humayun's Tomb, Delhi",
+   "wiki": "Humayun's Tomb",
+   "why": "A 16th-century Mughal garden tomb and UNESCO World Heritage Site, and the first stop after crossing the Yamuna.",
+   "tip": "Closing time is reported as 5:30 PM by some sites and 7:30 PM by Delhi Tourism, so arrive by 4 PM. Indian adults are reported to pay Rs 35 to 40.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_picks": [
+    4,
+    0
+   ],
+   "about": "The tomb of the Mughal emperor Humayun, commissioned by his chief consort Bega Begum in 1558. It was the first garden-tomb on the Indian subcontinent."
+  },
+  {
+   "name": "Lodhi Garden",
+   "type": "view",
+   "day": 1,
+   "q": "Lodhi Garden, Delhi",
+   "wiki": "Lodi Gardens",
+   "why": "A large city park with 15th and 16th century tombs and open lawns. Free to enter and a good place to walk off the drive.",
+   "tip": "Reported open 6 AM to 8 PM from October to March. Parking is reported as limited at weekends, so go early.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_picks": [
+    1,
+    2,
+    5
+   ],
+   "about": "A 90-acre city park in New Delhi with tombs from the Sayyid and Lodi dynasties, including the Shisha Gumbad and the Bara Gumbad."
+  },
+  {
+   "name": "Hauz Khas Village",
+   "type": "food",
+   "day": 1,
+   "q": "Hauz Khas Village, Delhi",
+   "why": "The easiest lunch stop on the route: cafes and restaurants beside a 14th-century reservoir and ruined madrasa.",
+   "tip": "One multi-level car park fills early, and guides advise against driving in on Saturday nights. Arrive by lunchtime.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_query": [
+    "Hauz Khas Fort",
+    "Hauz Khas lake Delhi",
+    "Hauz Khas Complex"
+   ],
+   "about": "A South Delhi neighbourhood built around the historic Hauz Khas Complex, a medieval reservoir surrounded by ruins.",
+   "photo_picks": [
+    4,
+    3,
+    6
+   ]
+  },
+  {
+   "name": "Qutub Minar",
+   "type": "view",
+   "day": 1,
+   "q": "Qutub Minar, Delhi",
+   "wiki": "Qutb Minar",
+   "why": "A minaret of about 73 m begun in the late 12th century, with the Iron Pillar and ruins around it. A UNESCO World Heritage Site.",
+   "tip": "Reported hours differ (7 AM to 5 PM, 6 AM to 6 PM and later), so confirm first. ASI lists Rs 35 online and Rs 40 at the counter for Indians, free for children under 15.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_picks": [
+    3,
+    9,
+    8
+   ],
+   "about": "A minaret and victory tower in Mehrauli, built mostly between 1199 and 1220, with 399 steps. It is the centrepiece of the Qutb complex."
+  },
+  {
+   "name": "DLF Cyber Hub",
+   "type": "finish",
+   "day": 1,
+   "q": "DLF Cyber Hub, Gurugram",
+   "why": "A dining and shopping strip in Cyber City with many restaurants. A good place to end the drive.",
+   "tip": "Weekend evenings are busy, so expect crowds. Parking rates were not found; check with Cyber Hub before you go.",
+   "has": [
+    "fuel",
+    "food",
+    "atm",
+    "medical"
+   ],
+   "photo_picks": [
+    0,
+    1,
+    5
+   ],
+   "about": "A dining and events strip in Sector 25A, Gurugram, set in the DLF Cyber City office district."
+  }
+ ]
+}
